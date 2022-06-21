@@ -1,0 +1,45 @@
+import React, {useState} from 'react';
+import {Image, View, Dimensions, Pressable, Modal} from 'react-native';
+import styles from './styles/header.styles';
+const {width} = Dimensions.get('screen');
+import colors from '../theme/colors';
+import Menu from './menu';
+
+const IMAGE_WIDTH = (width - 24) / 3;
+
+const Header = () => {
+  const [visible, setVisible] = useState(false);
+
+  const hideMenu = () => setVisible(false);
+
+  const showMenu = () => setVisible(true);
+
+  return (
+    <>
+      <Menu visible={visible} hideMenu={hideMenu} />
+      <View style={styles.headerContainer}>
+        <View style={styles.logoContainer}>
+          <Image
+            style={styles.logo}
+            source={require('../assets/images/profit_plus_without_tagline_logo.png')}
+          />
+        </View>
+        <View style={styles.menuIconContainer}>
+          <Pressable onPress={showMenu}>
+            <Image
+              style={styles.menu}
+              source={
+                visible
+                  ? require('../assets/images/cross_icon.png')
+                  : require('../assets/images/menu.png')
+              }
+              // width={400}
+              // height={80}
+            />
+          </Pressable>
+        </View>
+      </View>
+    </>
+  );
+};
+export default Header;
