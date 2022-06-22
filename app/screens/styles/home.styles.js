@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     height: 24,
     zIndex: 1,
   },
-  downloadText: {
+  downloadTextContainer: {
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -102,8 +102,16 @@ const styles = StyleSheet.create({
     paddingRight: 24,
     paddingTop: 12,
     paddingBottom: 8,
-    ...FONT_SIZES.body7,
+  },
+  downloadText: {
+    // ...FONT_SIZES.h6,
     color: 'black',
+  },
+  noStoragePermissionContainer: {
+    flex: 1,
+    // marginTop: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

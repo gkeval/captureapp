@@ -18,6 +18,8 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
+	<key>NSCameraUsageDescription</key>
+	<string>We need camera permisson to scan QR/Barcode</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>need photo</string>
 	<key>CFBundleSignature</key>

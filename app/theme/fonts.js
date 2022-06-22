@@ -4,14 +4,14 @@ import Colors from './colors';
 const {width, height} = Dimensions.get('screen');
 
 const FONT_STYLE = {
-  thin: 'Gotham-Medium',
-  light: 'Gotham-Medium',
-  medium: 'Gotham-Medium',
-  regular: 'Gotham-Medium',
-  semiBold: 'Gotham-Medium',
-  bold: 'Gotham-Medium',
-  heavy: 'Gotham-Medium',
-  black: 'Gotham-Medium',
+  thin: 'gotham-medium',
+  light: 'gotham-medium',
+  medium: 'gotham-medium',
+  regular: 'gotham-medium',
+  semiBold: 'gotham-medium',
+  bold: 'gotham-medium',
+  heavy: 'gotham-medium',
+  black: 'gotham-medium',
 };
 
 const SIZES = {
@@ -126,13 +126,13 @@ export default {
     color: Colors.text,
   },
   body6: {
-    fontFamily: FONT_STYLE.medium,
+    // fontFamily: FONT_STYLE.medium,
     fontSize: SIZES.size6,
     lineHeight: SIZES.size6 + 4,
     color: Colors.text,
   },
   body7: {
-    fontFamily: FONT_STYLE.medium,
+    // fontFamily: FONT_STYLE.medium,
     fontSize: SIZES.size7,
     lineHeight: SIZES.size7 + 4,
     color: Colors.text,

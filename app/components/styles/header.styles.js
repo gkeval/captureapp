@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     width: (width - 36) * 0.9,
-    height: 80,
+    height: 78,
   },
   logo: {
     alignSelf: 'center',

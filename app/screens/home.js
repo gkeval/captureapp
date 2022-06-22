@@ -9,9 +9,17 @@ import {
   Dimensions,
   Pressable,
   Platform,
+  Alert,
 } from 'react-native';
 import CameraRoll from '@react-native-community/cameraroll';
 import {PermissionsAndroid} from 'react-native';
+import {
+  check,
+  request,
+  PERMISSIONS,
+  RESULTS,
+  openSettings,
+} from 'react-native-permissions';
 
 import styles from './styles/home.styles';
 import Header from '../components/header';
@@ -24,6 +32,8 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 import {PanGestureHandler} from 'react-native-gesture-handler';
+import {useFocusEffect} from '@react-navigation/native';
+import Screen from '../components/screen';
 const {width} = Dimensions.get('window');
 
 const IMAGE_WIDTH = (width - 24) / 3;
@@ -33,6 +43,9 @@ const Home = () => {
   const [selectedImages, setSelectedImages] = useState([]);
   const selectedImagesShared = useSharedValue([]);
   const numOfSelectedImages = useRef(0);
+  const [temp, setTemp] = useState();
+  const [hasStoragePermission, setHasStoragePermission] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   // const memoizedValue = useMemo(() => renderItem, [selectedImages, images]);
 
   const requestStoragePermission = async () => {
@@ -58,6 +71,7 @@ const Home = () => {
   };
 
   const getMedia = () => {
+    setIsLoading(true);
     CameraRoll.getPhotos({
       first: 1000,
       assetType: 'All',
@@ -75,6 +89,7 @@ const Home = () => {
           };
         });
         setImages(images);
+        setIsLoading(false);
       })
       .catch(err => {
         console.log(err);
@@ -82,12 +97,162 @@ const Home = () => {
   };
 
   useEffect(() => {
-    console.log(images);
+    // console.log(images);
   }, [images]);
 
-  useEffect(() => {
-    Platform.OS === 'android' && requestStoragePermission();
+  const checkAndroidPermission = async () => {
+    const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+    if (status === RESULTS.GRANTED) {
+      setHasStoragePermission(true);
+      console.log('You have the permission!');
+      getMedia();
+    } else if (status === RESULTS.LIMITED) {
+      setHasStoragePermission(true);
+      console.log('You have the permission!');
+      getMedia();
+    } else if (status === RESULTS.BLOCKED) {
+      setHasStoragePermission(false);
+    } else {
+      const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+        setHasStoragePermission(true);
+        console.log('You have the permission!', result);
+        getMedia();
+      } else {
+        setHasStoragePermission(false);
+        console.log('Camera permission denied');
+        setIsLoading(false);
+      }
+      console.log('No permission');
+    }
+  };
+
+  const requestAndroidPermission = async () => {
+    const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+    if (status === RESULTS.BLOCKED) {
+      Alert.alert(
+        'Storage Permission Denied',
+        'Need Storage Permission to Display and upload Images. Please go to settings and enable Camera Permission',
+        [
+          {
+            text: 'Cancel',
+            onPress: () => console.log('Cancel Pressed'),
+            style: 'cancel',
+          },
+          {text: 'OK', onPress: () => openSettings()},
+        ],
+      );
+      setHasStoragePermission(false);
+    } else if (status === RESULTS.DENIED) {
+      const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+        setHasStoragePermission(true);
+        console.log('You have the permission!', result);
+        getMedia();
+      }
+    } else if (status === RESULTS.GRANTED) {
+      setHasStoragePermission(true);
+    }
+  };
+
+  const checkIosPermission = async () => {
+    const status = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
+    if (status === RESULTS.GRANTED) {
+      setHasStoragePermission(true);
+      console.log('You have the permission!');
+      getMedia();
+    } else if (status === RESULTS.LIMITED) {
+      setHasStoragePermission(true);
+      console.log('You have the permission!');
+      getMedia();
+    } else if (status === RESULTS.BLOCKED) {
+      setHasStoragePermission(false);
+    } else {
+      const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
+      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+        setHasStoragePermission(true);
+        console.log('You have the permission!', result);
+        getMedia();
+      } else {
+        setHasStoragePermission(false);
+        console.log('Camera permission denied');
+        setIsLoading(false);
+      }
+      console.log('No permission');
+    }
+    setHasStoragePermission(true);
     getMedia();
+  };
+
+  const requestIosPermission = async () => {
+    const status = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
+    console.log(
+      '🚀 ~ file: Home.js ~ line 180 ~ requestIosPermission ~ status',
+      status,
+    );
+    if (status === RESULTS.BLOCKED) {
+      Alert.alert(
+        'Photo Library Access',
+        'Need Photo Library Access to display and upload Images. Please go to settings and enable Camera Permission',
+        [
+          {
+            text: 'Cancel',
+            onPress: () => console.log('Cancel Pressed'),
+            style: 'cancel',
+          },
+          {text: 'OK', onPress: () => openSettings()},
+        ],
+      );
+      setHasStoragePermission(false);
+    } else if (status === RESULTS.DENIED) {
+      const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
+      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+        setHasStoragePermission(true);
+        console.log('You have the permission!', result);
+        getMedia();
+      }
+    } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
+      setHasStoragePermission(true);
+      getMedia();
+    }
+  };
+
+  const requestPermission = () => {
+    Platform.OS === 'android'
+      ? requestAndroidPermission()
+      : requestIosPermission();
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (Platform.OS === 'android') {
+        console.log('android');
+        checkAndroidPermission();
+      } else {
+        checkIosPermission();
+
+        console.log('ios');
+      }
+    }, []),
+  );
+
+  const NoStoragePermission = () => {
+    return (
+      // <Screen>
+      <Pressable
+        style={styles.noStoragePermissionContainer}
+        onPress={requestPermission}>
+        <Text style={{color: 'black'}}>
+          Need Permission. Click Here to give Permission
+        </Text>
+      </Pressable>
+      // </Screen>
+    );
+  };
+
+  useEffect(() => {
+    // Platform.OS === 'android' && requestStoragePermission();
+    // getMedia();
   }, []);
 
   const setSelectedImagesState = images => {
@@ -172,7 +337,7 @@ const Home = () => {
   const renderItem = props => {
     const {item} = props;
     // console.log(item?.node?.image?.uri);
-    console.log(props);
+    // console.log(props);
     return (
       <ImageComp
         item={{
@@ -190,30 +355,36 @@ const Home = () => {
   const keyExtractor = (item, index) => item.node.image.uri + index;
 
   return (
-    <View style={styles.container}>
-      <Header />
-      <View style={styles.downloadText}>
-        <Text>Downloads/ Images</Text>
-      </View>
-      <FlatList
-        style={styles.flatListContainer}
-        // initialNumToRender={30}
-        data={images}
-        // maxToRenderPerBatch={30}
-        // windowSize={50}
-        // extraData={selectedImages}
-        keyExtractor={keyExtractor}
-        renderItem={renderItem}
-        numColumns={3}
-        // removeClippedSubviews={true}
-        // getItemLayout={(data, index) => ({
-        //   length: IMAGE_WIDTH + 6,
-        //   offset: (IMAGE_WIDTH + 6) * index,
-        //   index,
-        // })}
-      />
-      <BottomComp />
-    </View>
+    <Screen isLoading={isLoading}>
+      {hasStoragePermission ? (
+        <>
+          <View style={styles.downloadTextContainer}>
+            <Text style={styles.downloadText}>Images</Text>
+          </View>
+          <FlatList
+            style={styles.flatListContainer}
+            // initialNumToRender={30}
+            data={images}
+            // maxToRenderPerBatch={30}
+            // windowSize={50}
+            // extraData={selectedImages}
+            keyExtractor={keyExtractor}
+            renderItem={renderItem}
+            numColumns={3}
+            overScrollMode="never"
+            // removeClippedSubviews={true}
+            // getItemLayout={(data, index) => ({
+            //   length: IMAGE_WIDTH + 6,
+            //   offset: (IMAGE_WIDTH + 6) * index,
+            //   index,
+            // })}
+          />
+          <BottomComp />
+        </>
+      ) : (
+        <NoStoragePermission />
+      )}
+    </Screen>
   );
 };
 
