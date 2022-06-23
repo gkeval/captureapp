@@ -1,0 +1,199 @@
+import {StyleSheet, Dimensions} from 'react-native';
+import Colors from '../../theme/colors';
+import FONT_SIZES from '../../theme/fonts';
+const {width} = Dimensions.get('screen');
+
+const IMAGE_WIDTH = (width - 24) / 3;
+
+const styles = StyleSheet.create({
+  topComponent: {
+    position: 'absolute',
+    top: 0,
+    width: width,
+    height: 60,
+    backgroundColor: Colors.Primary,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  detailContainer: {
+    marginHorizontal: 24,
+    borderRadius: 18,
+    flexDirection: 'row',
+    paddingTop: 28,
+    paddingBottom: 28,
+    // height: 120,
+    backgroundColor: Colors.White,
+    // alignItems: 'center',
+    justifyContent: 'space-evenly',
+    shadowColor: '#171717',
+    shadowOffset: {width: -2, height: 8},
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+  },
+  detailLeftContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numOfFilesText: {
+    ...FONT_SIZES.h1,
+    fontWeight: 'bold',
+  },
+  totalItemsText: {
+    marginTop: 6,
+    ...FONT_SIZES.h6,
+    color: Colors.TextDarkGrey,
+  },
+  detailLine: {
+    width: 1,
+    height: '110%',
+    backgroundColor: Colors.Black,
+  },
+  detailRightContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sizeContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    // backgroundColor: 'red',
+  },
+  sizeTypeText: {
+    marginBottom: 4,
+    ...FONT_SIZES.h8,
+  },
+  barcodeContainer: {
+    paddingHorizontal: 38,
+    marginTop: 10,
+  },
+  scanBarcodeContainer: {
+    marginTop: 24,
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  radioButtonOuter: {
+    height: 22,
+    width: 22,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioButtonInner: {
+    height: 12,
+    width: 12,
+    borderRadius: 6,
+    backgroundColor: Colors.Black,
+  },
+  titleTextSelected: {
+    marginLeft: 18,
+    ...FONT_SIZES.h5,
+    fontWeight: '600',
+  },
+  titleTextNotSelected: {
+    marginLeft: 18,
+    ...FONT_SIZES.h5,
+    fontWeight: '600',
+    color: Colors.Grey,
+  },
+  scanButton: {
+    marginTop: 12,
+    marginLeft: 40,
+    height: 40,
+    width: 120,
+    resizeMode: 'contain',
+  },
+  scanAgainButton: {
+    height: 40,
+    width: 140,
+  },
+  barcodeTextInputContainer: {
+    marginTop: 12,
+    marginLeft: 41,
+    backgroundColor: Colors.LightGrey,
+    height: 40,
+    width: 140,
+    justifyContent: 'center',
+    padding: 8,
+  },
+  barcodeTextInput: {
+    ...FONT_SIZES.body6,
+    backgroundColor: Colors.LightGrey,
+  },
+  barcodeTextSelected: {
+    backgroundColor: Colors.GreyMedium,
+  },
+  barcodeDetailsContainer: {
+    marginTop: 24,
+    marginLeft: 41,
+    width: (width - 62) * 0.7,
+  },
+  barcodeDetailsLine: {
+    width: '100%',
+    height: 1,
+    backgroundColor: Colors.Black,
+  },
+  barcodeDetails: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  barcodeDetailRight: {
+    marginLeft: 12,
+  },
+  barcodeDetailTextTitle: {
+    marginTop: 12,
+    ...FONT_SIZES.h5,
+    fontWeight: '600',
+  },
+  barcodeDetailTextDescription: {
+    marginTop: 12,
+    ...FONT_SIZES.body6,
+    fontWeight: '400',
+  },
+  barcodeTextDetailsLine: {
+    width: 140,
+    borderWidth: 1,
+    marginLeft: 29,
+  },
+  companyDetailsContainer: {
+    marginTop: 24,
+    marginLeft: 15,
+  },
+  selectCompanyText: {
+    marginTop: 12,
+    ...FONT_SIZES.h6,
+    fontWeight: '600',
+    marginLeft: 28,
+  },
+  companyListContainer: {
+    marginTop: 12,
+  },
+  companyRadioButtonOuter: {
+    height: 18,
+    width: 18,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  companyRadioButtonInner: {
+    height: 10,
+    width: 10,
+    borderRadius: 6,
+    backgroundColor: Colors.Black,
+  },
+  companyContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    // marginLeft: 22,
+  },
+  companyNameText: {
+    marginLeft: 8,
+    ...FONT_SIZES.body6,
+    fontWeight: '400',
+  },
+});
+export default styles;

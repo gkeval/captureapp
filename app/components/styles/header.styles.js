@@ -11,9 +11,11 @@ const styles = StyleSheet.create({
     // justifyContent: 'space-between',
     backgroundColor: '#168787',
     paddingVertical: 8,
+    paddingHorizontal: 18,
+  },
+  headerRadius: {
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-    paddingHorizontal: 18,
   },
   logoContainer: {
     paddingLeft: 36,

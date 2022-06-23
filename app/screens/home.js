@@ -34,6 +34,7 @@ import Animated, {
 import {PanGestureHandler} from 'react-native-gesture-handler';
 import {useFocusEffect} from '@react-navigation/native';
 import Screen from '../components/screen';
+import {navigate} from '../utils/navigationUtils';
 const {width} = Dimensions.get('window');
 
 const IMAGE_WIDTH = (width - 24) / 3;
@@ -268,7 +269,9 @@ const Home = () => {
   const BottomComp = () => {
     return (
       <View style={styles.bottom}>
-        <TouchableOpacity style={styles.bottomButton} onPress={getMedia}>
+        <TouchableOpacity
+          style={styles.bottomButton}
+          onPress={() => navigate('Upload')}>
           <Text style={styles.openText}>
             SEND {selectedImages.length} ITEMS
           </Text>

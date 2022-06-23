@@ -7,7 +7,7 @@ import Menu from './menu';
 
 const IMAGE_WIDTH = (width - 24) / 3;
 
-const Header = () => {
+const Header = ({isRadius = true}) => {
   const [visible, setVisible] = useState(false);
 
   const hideMenu = () => setVisible(false);
@@ -17,7 +17,7 @@ const Header = () => {
   return (
     <>
       <Menu visible={visible} hideMenu={hideMenu} />
-      <View style={styles.headerContainer}>
+      <View style={[styles.headerContainer, isRadius && styles.headerRadius]}>
         <View style={styles.logoContainer}>
           <Image
             style={styles.logo}

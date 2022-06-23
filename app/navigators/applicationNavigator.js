@@ -6,6 +6,7 @@ import Home from '../screens/home';
 import {SafeAreaView, View} from 'react-native';
 import Companies from '../screens/companies';
 import QRScanner from '../screens/qrScanner';
+import Upload from '../screens/upload';
 
 const Stack = createNativeStackNavigator();
 
@@ -21,6 +22,7 @@ const ApplicationNavigator = () => {
           <Stack.Screen name="Home" component={Home} />
           <Stack.Screen name="Companies" component={Companies} />
           <Stack.Screen name="QRScanner" component={QRScanner} />
+          <Stack.Screen name="Upload" component={Upload} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaView>
