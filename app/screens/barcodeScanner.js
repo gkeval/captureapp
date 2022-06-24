@@ -27,6 +27,7 @@ import {
 } from 'react-native-permissions';
 import {goBack} from '../utils/navigationUtils';
 import {AppContext} from '../context/appContextProvider';
+import colors from '../theme/colors';
 
 const BarcodeScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
@@ -48,6 +49,13 @@ const BarcodeScanner = () => {
         const beforePipeData = data.split('|')[0];
         const afterPipeData = data.split('|')[1];
         console.log(beforePipeData, afterPipeData);
+        if (!beforePipeData || !afterPipeData) {
+          Snackbar.show({
+            text: 'Invalid barcode',
+            duration: Snackbar.LENGTH_SHORT,
+          });
+          return null;
+        }
         const companySuffix = afterPipeData[0] + afterPipeData[1];
         console.log(
           '🚀 ~ file: barcodeScanner.js ~ line 44 ~ BarcodeScanner ~ companySuffix',
@@ -109,7 +117,11 @@ const BarcodeScanner = () => {
               goBack();
             } else {
               setBarcodeDetails();
-              Alert.alert('Invalid Code');
+              Snackbar.show({
+                text: 'Invalid barcode',
+                duration: Snackbar.LENGTH_LONG,
+              });
+              // Alert.alert('Invalid Code');
             }
           }
           console.log(
@@ -125,7 +137,11 @@ const BarcodeScanner = () => {
         }
       } else {
         setBarcodeDetails();
-        Alert.alert('No companies found', 'Please add a company first');
+        Snackbar.show({
+          text: 'No companies found. Please add a company first',
+          duration: Snackbar.LENGTH_LONG,
+        });
+        // Alert.alert('No companies found', 'Please add a company first');
       }
 
       console.log(companyList);
@@ -281,7 +297,12 @@ const BarcodeScanner = () => {
       onRead={onSuccess}
       flashMode={RNCamera.Constants.FlashMode.auto}
       showMarker={true}
-      markerStyle={{marginTop: -80}}
+      markerStyle={{
+        marginTop: -80,
+        height: 140,
+        width: width * 0.7,
+        borderColor: colors.White,
+      }}
     />
   ) : (
     <NoCameraPermission />

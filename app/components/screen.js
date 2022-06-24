@@ -1,5 +1,10 @@
 import * as React from 'react';
-import {ImageBackground, ScrollView, View} from 'react-native';
+import {
+  ImageBackground,
+  KeyboardAvoidingView,
+  ScrollView,
+  View,
+} from 'react-native';
 import Header from '@components/header';
 import styles from './styles/screen.styles';
 import Loader from './loader';
@@ -13,17 +18,19 @@ const Screen = ({
   return (
     <View style={styles.container}>
       {isScrollable ? (
-        <ScrollView overScrollMode="never">
-          <ImageBackground
-            source={require('../assets/images/grey_stats_icon.png')}
-            imageStyle={styles.backgroundStyle}
-            style={styles.background}>
-            <Header isRadius={isRadius} />
-            <View style={styles.screenContainer}>
-              {!isLoading ? children : <Loader />}
-            </View>
-          </ImageBackground>
-        </ScrollView>
+        <KeyboardAvoidingView style={{flex: 1}} behavior="margin">
+          <ScrollView contentContainerStyle={{flex: 1}} overScrollMode="never">
+            <ImageBackground
+              source={require('../assets/images/grey_stats_icon.png')}
+              imageStyle={styles.backgroundStyle}
+              style={styles.background}>
+              <Header isRadius={isRadius} />
+              <View style={styles.screenContainer}>
+                {!isLoading ? children : <Loader />}
+              </View>
+            </ImageBackground>
+          </ScrollView>
+        </KeyboardAvoidingView>
       ) : (
         <ImageBackground
           source={require('../assets/images/grey_stats_icon.png')}

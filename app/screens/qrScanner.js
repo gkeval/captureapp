@@ -26,6 +26,7 @@ import {
   openSettings,
 } from 'react-native-permissions';
 import {goBack} from '../utils/navigationUtils';
+import colors from '../theme/colors';
 
 const QRScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
@@ -235,7 +236,7 @@ const QRScanner = () => {
       onRead={onSuccess}
       flashMode={RNCamera.Constants.FlashMode.auto}
       showMarker={true}
-      markerStyle={{marginTop: -80}}
+      markerStyle={{marginTop: -80, borderColor: colors.White}}
     />
   ) : (
     <NoCameraPermission />
