@@ -7,25 +7,30 @@ import {SafeAreaView, View} from 'react-native';
 import Companies from '../screens/companies';
 import QRScanner from '../screens/qrScanner';
 import Upload from '../screens/upload';
+import BarcodeScanner from '../screens/barcodeScanner';
+import AppContextProvider from '../context/appContextProvider';
 
 const Stack = createNativeStackNavigator();
 
 const ApplicationNavigator = () => {
   return (
-    <SafeAreaView style={{flex: 1}}>
-      <NavigationContainer ref={navigationRef}>
-        <Stack.Navigator
-          initialRouteName="Home"
-          screenOptions={{
-            headerShown: false,
-          }}>
-          <Stack.Screen name="Home" component={Home} />
-          <Stack.Screen name="Companies" component={Companies} />
-          <Stack.Screen name="QRScanner" component={QRScanner} />
-          <Stack.Screen name="Upload" component={Upload} />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </SafeAreaView>
+    <AppContextProvider>
+      <SafeAreaView style={{flex: 1}}>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator
+            initialRouteName="Home"
+            screenOptions={{
+              headerShown: false,
+            }}>
+            <Stack.Screen name="Home" component={Home} />
+            <Stack.Screen name="Companies" component={Companies} />
+            <Stack.Screen name="QRScanner" component={QRScanner} />
+            <Stack.Screen name="Upload" component={Upload} />
+            <Stack.Screen name="BarcodeScanner" component={BarcodeScanner} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaView>
+    </AppContextProvider>
   );
 };
 

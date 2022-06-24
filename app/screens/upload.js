@@ -9,6 +9,7 @@ import {
   Pressable,
   ActivityIndicator,
   TextInput,
+  Platform,
 } from 'react-native';
 import Header from '@components/header';
 import styles from './styles/upload.styles';
@@ -19,22 +20,40 @@ import DraggableFlatList, {
 import {navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
+import {AppContext} from '../context/appContextProvider';
 
 const Upload = () => {
   const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
-  const [barcodeDetails, setBarcodeDetails] = useState(true);
+  //   const [barcodeDetails, setBarcodeDetails] = useState(false);
+  const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
 
   const DetailContainer = () => {
+    const [totalFileSizeState, setTotalFileSizeState] = useState(true);
+    const {selectedImagesArray} = React.useContext(AppContext);
+
+    useEffect(() => {
+      let totalFileSize = 0;
+      selectedImagesArray.forEach(item => {
+        console.log(item.node.image.fileSize);
+        totalFileSize =
+          parseInt(totalFileSize) + parseInt(item.node.image.fileSize);
+      });
+      const finalSize = parseFloat(totalFileSize / 1000 / 1000).toFixed(2);
+      setTotalFileSizeState(finalSize);
+    }, [selectedImagesArray]);
+
     return (
       <View style={styles.detailContainer}>
         <View style={styles.detailLeftContainer}>
-          <Text style={styles.numOfFilesText}>6</Text>
+          <Text style={styles.numOfFilesText}>
+            {selectedImagesArray?.length}
+          </Text>
           <Text style={styles.totalItemsText}>Total Items</Text>
         </View>
         <View style={styles.detailLine} />
         <View style={styles.detailRightContainer}>
           <View style={styles.sizeContainer}>
-            <Text style={styles.numOfFilesText}>200</Text>
+            <Text style={styles.numOfFilesText}>{totalFileSizeState}</Text>
             <Text style={styles.sizeTypeText}>MB</Text>
           </View>
           <Text style={styles.totalItemsText}>Size</Text>
@@ -43,7 +62,7 @@ const Upload = () => {
     );
   };
 
-  const ScanBarcodeContainer = () => {
+  const ScanBarcodeContainer = ({barcodeDetails}) => {
     return (
       <View style={styles.scanBarcodeContainer}>
         <View style={styles.titleContainer}>
@@ -61,16 +80,23 @@ const Upload = () => {
             Scan Barcode
           </Text>
         </View>
-        <Image
-          source={
-            isScanBarcodeSelected
-              ? !barcodeDetails
-                ? require('../assets/images/red_scan_button.png')
-                : require('../assets/images/scan_again_button.png')
-              : require('../assets/images/disable_scan_button.png')
-          }
-          style={[styles.scanButton, barcodeDetails && styles.scanAgainButton]}
-        />
+        <TouchableOpacity
+          onPress={() => isScanBarcodeSelected && navigate('BarcodeScanner')}
+          disabled={!isScanBarcodeSelected}>
+          <Image
+            source={
+              isScanBarcodeSelected
+                ? !barcodeDetails
+                  ? require('../assets/images/red_scan_button.png')
+                  : require('../assets/images/scan_again_button.png')
+                : require('../assets/images/disable_scan_button.png')
+            }
+            style={[
+              styles.scanButton,
+              barcodeDetails && styles.scanAgainButton,
+            ]}
+          />
+        </TouchableOpacity>
         {isScanBarcodeSelected && barcodeDetails && (
           <View style={styles.barcodeDetailsContainer}>
             <View style={styles.barcodeDetailsLine} />
@@ -81,10 +107,10 @@ const Upload = () => {
               </View>
               <View style={styles.barcodeDetailRight}>
                 <Text style={styles.barcodeDetailTextDescription}>
-                  CAT- Solutions
+                  {barcodeDetails.company.companyName}
                 </Text>
                 <Text style={styles.barcodeDetailTextDescription}>
-                  SQ22000028|CT
+                  {barcodeDetails.barcodeData}
                 </Text>
               </View>
             </View>
@@ -95,11 +121,9 @@ const Upload = () => {
   };
 
   const EnterBarcodeContainer = () => {
-    const [companyList, setCompanyList] = useState([
-      {companyName: 'Company Name', suffix: 'CT'},
-      {companyName: 'Company Name', suffix: 'CT2'},
-    ]);
+    const [companyList, setCompanyList] = useState();
     const [selectedCompany, setSelectedCompany] = useState({});
+    const [barcodeTextInput, setBarcodeTextInput] = useState('');
     const getCompanyList = async () => {
       const companyList = await AsyncStorage.getItem('companyList');
       console.log(companyList);
@@ -111,7 +135,20 @@ const Upload = () => {
 
     useEffect(() => {
       getCompanyList();
+      return () => {
+        // setBarcodeDetails();
+      };
     }, []);
+
+    const setBarcodeTextInputFunc = text => {
+      console.log(
+        '🚀 ~ file: upload.js ~ line 143 ~ EnterBarcodeContainer ~ text',
+        text,
+      );
+      //   const finalText = text.toUpperCase();
+      const finalText = text.replace(/[^A-Za-z0-9]/g, '');
+      setBarcodeTextInput(finalText);
+    };
 
     return (
       <View style={styles.scanBarcodeContainer}>
@@ -139,8 +176,12 @@ const Upload = () => {
             style={[
               styles.barcodeTextInput,
               !isScanBarcodeSelected && styles.barcodeTextSelected,
+              Platform.OS === 'android' && {padding: 0},
             ]}
+            maxLength={10}
             editable={!isScanBarcodeSelected}
+            value={barcodeTextInput}
+            onChangeText={setBarcodeTextInputFunc}
           />
         </View>
         {!isScanBarcodeSelected && (
@@ -148,9 +189,10 @@ const Upload = () => {
             <View style={styles.barcodeTextDetailsLine} />
             <Text style={styles.selectCompanyText}>Select Company :</Text>
             <View style={styles.companyListContainer}>
-              {companyList.map((company, index) => {
+              {companyList?.map((company, index) => {
                 return (
                   <Pressable
+                    key={index}
                     style={styles.companyContainer}
                     onPress={() => setSelectedCompany(company)}>
                     <View style={styles.companyRadioButtonOuter}>
@@ -171,14 +213,41 @@ const Upload = () => {
     );
   };
 
+  const BottomComp = () => {
+    return (
+      <View style={styles.bottom}>
+        <TouchableOpacity
+          style={[
+            styles.bottomButton,
+            // companyList?.length >= 10 && styles.disabledButton,
+          ]}
+          //   disabled={data?.length >= 10 ? true : false}
+          onPress={() => {}}>
+          <Text style={styles.openText}>UPLOAD</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      console.log(barcodeDetails);
+      console.log(
+        '🚀 ~ file: upload.js ~ line 188 ~ useEffect ~ barcodeDetails',
+        barcodeDetails,
+      );
+    }, [barcodeDetails]),
+  );
+
   return (
-    <Screen isLoading={false} isRadius={false}>
+    <Screen isLoading={false} isRadius={false} isScrollable={true}>
       <View style={styles.topComponent} />
       <DetailContainer />
       <View style={styles.barcodeContainer}>
-        <ScanBarcodeContainer />
+        <ScanBarcodeContainer barcodeDetails={barcodeDetails} />
         <EnterBarcodeContainer />
       </View>
+      <BottomComp />
     </Screen>
   );
 };

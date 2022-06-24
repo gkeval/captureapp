@@ -210,7 +210,7 @@ const QRScanner = () => {
 
   const NoCameraPermission = () => {
     return (
-      <Screen>
+      <Screen isLoading={false}>
         <Pressable
           style={{
             flex: 1,

@@ -78,7 +78,7 @@ export default {
     color: Colors.text,
   },
   h6: {
-    // fontFamily: FONT_STYLE.bold,
+    fontFamily: FONT_STYLE.bold,
     fontSize: SIZES.size6,
     lineHeight: SIZES.size6 + 4,
     color: Colors.text,
@@ -126,13 +126,13 @@ export default {
     color: Colors.text,
   },
   body6: {
-    // fontFamily: FONT_STYLE.medium,
+    fontFamily: FONT_STYLE.medium,
     fontSize: SIZES.size6,
     lineHeight: SIZES.size6 + 4,
     color: Colors.text,
   },
   body7: {
-    // fontFamily: FONT_STYLE.medium,
+    fontFamily: FONT_STYLE.medium,
     fontSize: SIZES.size7,
     lineHeight: SIZES.size7 + 4,
     color: Colors.text,

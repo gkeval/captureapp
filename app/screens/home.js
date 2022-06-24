@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {useState, useEffect, useMemo, useRef} from 'react';
+import {useState, useEffect, useMemo, useRef, useContext} from 'react';
 import {
   View,
   Text,
@@ -35,18 +35,21 @@ import {PanGestureHandler} from 'react-native-gesture-handler';
 import {useFocusEffect} from '@react-navigation/native';
 import Screen from '../components/screen';
 import {navigate} from '../utils/navigationUtils';
+import {AppContext} from '../context/appContextProvider';
+import Snackbar from 'react-native-snackbar';
 const {width} = Dimensions.get('window');
 
 const IMAGE_WIDTH = (width - 24) / 3;
 
 const Home = () => {
   const [images, setImages] = useState([]);
-  const [selectedImages, setSelectedImages] = useState([]);
+
   const selectedImagesShared = useSharedValue([]);
   const numOfSelectedImages = useRef(0);
   const [temp, setTemp] = useState();
   const [hasStoragePermission, setHasStoragePermission] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const {setSelectedImagesArray} = useContext(AppContext);
   // const memoizedValue = useMemo(() => renderItem, [selectedImages, images]);
 
   const requestStoragePermission = async () => {
@@ -74,26 +77,29 @@ const Home = () => {
   const getMedia = () => {
     setIsLoading(true);
     CameraRoll.getPhotos({
-      first: 1000,
+      first: 10000,
       assetType: 'All',
+      include: ['filename', 'fileSize'],
       mimeTypes: ['image/jpeg', 'video/mp4'],
     })
       .then(r => {
         // console.log(r.edges);
-        const images = r.edges.map(item => {
-          return {
-            node: {
-              image: {
-                uri: item.node.image.uri,
-              },
-            },
-          };
-        });
-        setImages(images);
+        // const images = r.edges.map(item => {
+        //   return {
+        //     node: {
+        //       image: {
+        //         uri: item.node.image.uri,
+        //       },
+        //     },
+        //   };
+        // });
+        setImages(r.edges);
         setIsLoading(false);
       })
       .catch(err => {
         console.log(err);
+        Alert.alert(err?.message);
+        setIsLoading(false);
       });
   };
 
@@ -103,6 +109,10 @@ const Home = () => {
 
   const checkAndroidPermission = async () => {
     const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+    console.log(
+      '🚀 ~ file: Home.js ~ line 106 ~ checkAndroidPermission ~ status',
+      status,
+    );
     if (status === RESULTS.GRANTED) {
       setHasStoragePermission(true);
       console.log('You have the permission!');
@@ -113,6 +123,7 @@ const Home = () => {
       getMedia();
     } else if (status === RESULTS.BLOCKED) {
       setHasStoragePermission(false);
+      setIsLoading(false);
     } else {
       const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
@@ -158,6 +169,7 @@ const Home = () => {
 
   const checkIosPermission = async () => {
     const status = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
+    Alert.alert(status);
     if (status === RESULTS.GRANTED) {
       setHasStoragePermission(true);
       console.log('You have the permission!');
@@ -168,6 +180,7 @@ const Home = () => {
       getMedia();
     } else if (status === RESULTS.BLOCKED) {
       setHasStoragePermission(false);
+      setIsLoading(false);
     } else {
       const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
@@ -256,22 +269,34 @@ const Home = () => {
     // getMedia();
   }, []);
 
-  const setSelectedImagesState = images => {
-    setSelectedImages(images);
-  };
-
-  useDerivedValue(() => {
-    runOnJS(setSelectedImagesState)(selectedImagesShared.value);
-    console.log(selectedImagesShared.value.length);
-    return selectedImagesShared.value.length;
-  }, [selectedImagesShared]);
-
   const BottomComp = () => {
+    const [selectedImages, setSelectedImages] = useState([]);
+
+    const setSelectedImagesState = images => {
+      setSelectedImages(images);
+    };
+
+    useDerivedValue(() => {
+      runOnJS(setSelectedImagesState)(selectedImagesShared.value);
+      console.log(selectedImagesShared.value.length);
+      return selectedImagesShared.value.length;
+    }, [selectedImagesShared]);
+
     return (
       <View style={styles.bottom}>
         <TouchableOpacity
           style={styles.bottomButton}
-          onPress={() => navigate('Upload')}>
+          onPress={() => {
+            if (selectedImagesShared.value.length > 0) {
+              setSelectedImagesArray(selectedImagesShared.value);
+              navigate('Upload');
+            } else {
+              Snackbar.show({
+                text: 'Please Select image',
+                duration: Snackbar.LENGTH_SHORT,
+              });
+            }
+          }}>
           <Text style={styles.openText}>
             SEND {selectedImages.length} ITEMS
           </Text>
@@ -285,7 +310,11 @@ const Home = () => {
     const opacity = useSharedValue(0);
 
     useDerivedValue(() => {
-      if (selectedImagesShared.value.includes(item.node.image.uri)) {
+      if (
+        selectedImagesShared.value.some(
+          image => image.node.image.uri === item.node.image.uri,
+        )
+      ) {
         opacity.value = withTiming(1, {duration: 300});
       } else {
         opacity.value = withTiming(0, {duration: 300});
@@ -302,16 +331,17 @@ const Home = () => {
       <Pressable
         style={styles.imageContainer}
         onPress={() => {
-          if (selectedImagesShared.value.includes(item.node.image.uri)) {
+          if (
+            selectedImagesShared.value.some(
+              image => image.node.image.uri === item.node.image.uri,
+            )
+          ) {
             selectedImagesShared.value = selectedImagesShared.value.filter(
-              i => i !== item.node.image.uri,
+              i => i.node.image.uri !== item.node.image.uri,
             );
             // opacity.value = withTiming(0, {duration: 300});
           } else {
-            selectedImagesShared.value = [
-              ...selectedImagesShared.value,
-              item.node.image.uri,
-            ];
+            selectedImagesShared.value = [...selectedImagesShared.value, item];
             // opacity.value = withTiming(1, {duration: 300});
           }
         }}>
@@ -343,13 +373,7 @@ const Home = () => {
     // console.log(props);
     return (
       <ImageComp
-        item={{
-          node: {
-            image: {
-              uri: item.node.image.uri,
-            },
-          },
-        }}
+        item={item}
         // index={index}
       />
     );

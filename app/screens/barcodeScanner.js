@@ -1,0 +1,291 @@
+import * as React from 'react';
+import {useState, useEffect} from 'react';
+import {
+  Image,
+  ImageBackground,
+  Text,
+  View,
+  TouchableOpacity,
+  Dimensions,
+  Platform,
+  Pressable,
+  Alert,
+} from 'react-native';
+import styles from './styles/companies.styles';
+import Screen from '@components/screen';
+import QRCodeScanner from 'react-native-qrcode-scanner';
+import {RNCamera} from 'react-native-camera';
+const {height, width} = Dimensions.get('screen');
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Snackbar from 'react-native-snackbar';
+import {
+  check,
+  request,
+  PERMISSIONS,
+  RESULTS,
+  openSettings,
+} from 'react-native-permissions';
+import {goBack} from '../utils/navigationUtils';
+import {AppContext} from '../context/appContextProvider';
+
+const BarcodeScanner = () => {
+  const [hasCameraPermission, setHasCameraPermission] = useState(false);
+  const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
+
+  const onSuccess = async e => {
+    const {data} = e;
+
+    try {
+      const companyListRaw = await AsyncStorage.getItem('companyList');
+
+      const companyList = JSON.parse(companyListRaw);
+
+      if (companyList) {
+        console.log(
+          '🚀 ~ file: barcodeScanner.js ~ line 40 ~ BarcodeScanner ~ companyList',
+          companyList,
+        );
+        const beforePipeData = data.split('|')[0];
+        const afterPipeData = data.split('|')[1];
+        console.log(beforePipeData, afterPipeData);
+        const companySuffix = afterPipeData[0] + afterPipeData[1];
+        console.log(
+          '🚀 ~ file: barcodeScanner.js ~ line 44 ~ BarcodeScanner ~ companySuffix',
+          companySuffix,
+        );
+        const isCompanyExists = companyList.some(
+          company => company.suffix === companySuffix,
+        );
+        console.log(
+          '🚀 ~ file: barcodeScanner.js ~ line 48 ~ BarcodeScanner ~ isCompanyExists',
+          isCompanyExists,
+        );
+        if (isCompanyExists && afterPipeData.length <= 3) {
+          let isDossier = false;
+
+          let barcodeData;
+
+          const company = companyList.find(
+            company => company.suffix === companySuffix,
+          );
+
+          if (beforePipeData[0] === 'D') {
+            console.log('dossier');
+            const beforePipeDataWithoutD = beforePipeData.slice(1);
+            console.log(
+              '🚀 ~ file: barcodeScanner.js ~ line 69 ~ BarcodeScanner ~ beforePipeDataWithoutD',
+              beforePipeDataWithoutD,
+            );
+            const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
+            console.log(
+              '🚀 ~ file: barcodeScanner.js ~ line 76 ~ BarcodeScanner ~ isAllNumeric',
+              isAllNumeric,
+            );
+            if (isAllNumeric) {
+              isDossier = true;
+              await setBarcodeDetails({
+                type: 'dossier',
+                barcodeData: data,
+                company: company,
+              });
+              barcodeData = {type: 'dossier', barcodeData: data};
+              goBack();
+            }
+          }
+
+          if (!isDossier) {
+            console.log('not dossier');
+            const firstTwoCharacters = beforePipeData.slice(0, 2);
+            const restCharacters = beforePipeData.slice(2);
+            const firstValid = firstTwoCharacters.match(/^[A-Z0-9_.]+$/);
+            const restValid = restCharacters.match(/^[0-9_.]+$/);
+            if (firstValid && restValid) {
+              await setBarcodeDetails({
+                type: 'document',
+                barcodeData: data,
+                company: company,
+              });
+              barcodeData = {type: 'document', barcodeData: data};
+              goBack();
+            } else {
+              setBarcodeDetails();
+              Alert.alert('Invalid Code');
+            }
+          }
+          console.log(
+            '🚀 ~ file: barcodeScanner.js ~ line 75 ~ BarcodeScanner ~ barcodeData',
+            barcodeData,
+          );
+          //   Alert.alert(JSON.stringify(barcodeData));
+        } else {
+          Alert.alert(
+            'Invalid barcode',
+            'This barcode does not belong to your organisation. Try again or enter the document or dossier code manually.',
+          );
+        }
+      } else {
+        setBarcodeDetails();
+        Alert.alert('No companies found', 'Please add a company first');
+      }
+
+      console.log(companyList);
+
+      console.log(e);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    console.log(
+      '🚀 ~ file: barcodeScanner.js ~ line 139 ~ useEffect ~ barcodeDetails',
+      barcodeDetails,
+    );
+    // barcodeDetails && goBack();
+  }, [barcodeDetails]);
+
+  const checkAndroidPermission = async () => {
+    const status = await check(PERMISSIONS.ANDROID.CAMERA);
+    if (status === RESULTS.GRANTED) {
+      setHasCameraPermission(true);
+      console.log('You have the permission!');
+    } else if (status === RESULTS.BLOCKED) {
+      setHasCameraPermission(false);
+    } else {
+      const result = await request(PERMISSIONS.ANDROID.CAMERA);
+      if (result === RESULTS.GRANTED) {
+        setHasCameraPermission(true);
+        console.log('You have the permission!', result);
+      } else {
+        setHasCameraPermission(false);
+        console.log('Camera permission denied');
+      }
+      console.log('No permission');
+    }
+  };
+
+  const requestAndroidPermission = async () => {
+    const status = await check(PERMISSIONS.ANDROID.CAMERA);
+    if (status === RESULTS.BLOCKED) {
+      Alert.alert(
+        'Need Camera Permission',
+        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        [
+          {
+            text: 'Cancel',
+            onPress: () => console.log('Cancel Pressed'),
+            style: 'cancel',
+          },
+          {text: 'OK', onPress: () => openSettings()},
+        ],
+      );
+      setHasCameraPermission(false);
+    } else if (status === RESULTS.DENIED) {
+      const result = await request(PERMISSIONS.ANDROID.CAMERA);
+      if (result === RESULTS.GRANTED) {
+        setHasCameraPermission(true);
+        console.log('You have the permission!', result);
+      }
+    } else if (status === RESULTS.GRANTED) {
+      setHasCameraPermission(true);
+    }
+  };
+
+  const checkIosPermission = async () => {
+    const status = await check(PERMISSIONS.IOS.CAMERA);
+    if (status === RESULTS.GRANTED) {
+      setHasCameraPermission(true);
+      console.log('You have the permission!');
+    } else if (status === RESULTS.BLOCKED) {
+      setHasCameraPermission(false);
+    } else {
+      const result = await request(PERMISSIONS.IOS.CAMERA);
+      if (result === RESULTS.GRANTED) {
+        setHasCameraPermission(true);
+        console.log('You have the permission!', result);
+      } else {
+        setHasCameraPermission(false);
+        console.log('Camera permission denied');
+      }
+      console.log('No permission');
+    }
+  };
+
+  const requestIosPermission = async () => {
+    const status = await check(PERMISSIONS.IOS.CAMERA);
+    if (status === RESULTS.BLOCKED) {
+      Alert.alert(
+        'Camera Access',
+        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        [
+          {
+            text: 'Cancel',
+            onPress: () => console.log('Cancel Pressed'),
+            style: 'cancel',
+          },
+          {text: 'OK', onPress: () => openSettings()},
+        ],
+      );
+      setHasCameraPermission(false);
+    } else if (status === RESULTS.DENIED) {
+      const result = await request(PERMISSIONS.IOS.CAMERA);
+      if (result === RESULTS.GRANTED) {
+        setHasCameraPermission(true);
+        console.log('You have the permission!', result);
+      }
+    } else if (status === RESULTS.GRANTED) {
+      setHasCameraPermission(true);
+    }
+  };
+
+  const requestPermission = () => {
+    Platform.OS === 'android'
+      ? requestAndroidPermission()
+      : requestIosPermission();
+  };
+
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      console.log('android');
+      checkAndroidPermission();
+    } else {
+      checkIosPermission();
+      console.log('ios');
+    }
+  }, []);
+
+  const NoCameraPermission = () => {
+    return (
+      <Screen>
+        <Pressable
+          style={{
+            flex: 1,
+            // marginTop: 32,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          onPress={requestPermission}>
+          <Text style={{color: 'black'}}>
+            Need Camera Permission. Click Here to give Permission
+          </Text>
+        </Pressable>
+      </Screen>
+    );
+  };
+
+  return hasCameraPermission ? (
+    <QRCodeScanner
+      cameraStyle={{height: height, width: width}}
+      reactivate={true}
+      reactivateTimeout={2000}
+      onRead={onSuccess}
+      flashMode={RNCamera.Constants.FlashMode.auto}
+      showMarker={true}
+      markerStyle={{marginTop: -80}}
+    />
+  ) : (
+    <NoCameraPermission />
+  );
+};
+
+export default BarcodeScanner;

@@ -29,6 +29,9 @@ const styles = StyleSheet.create({
     shadowOffset: {width: -2, height: 8},
     shadowOpacity: 0.2,
     shadowRadius: 3,
+    elevation: 8,
+    elevationColor: '#171717',
+    elevationOffset: {width: -2, height: 8},
   },
   detailLeftContainer: {
     alignItems: 'center',
@@ -62,6 +65,7 @@ const styles = StyleSheet.create({
     ...FONT_SIZES.h8,
   },
   barcodeContainer: {
+    flex: 1,
     paddingHorizontal: 38,
     marginTop: 10,
   },
@@ -112,12 +116,13 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginLeft: 41,
     backgroundColor: Colors.LightGrey,
-    height: 40,
+    // height: 40,
     width: 140,
     justifyContent: 'center',
     padding: 8,
   },
   barcodeTextInput: {
+    // padding: 0,
     ...FONT_SIZES.body6,
     backgroundColor: Colors.LightGrey,
   },
@@ -159,7 +164,7 @@ const styles = StyleSheet.create({
   },
   companyDetailsContainer: {
     marginTop: 24,
-    marginLeft: 15,
+    marginLeft: 14,
   },
   selectCompanyText: {
     marginTop: 12,
@@ -194,6 +199,23 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     ...FONT_SIZES.body6,
     fontWeight: '400',
+  },
+  bottom: {
+    // padding: 24,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+  },
+  openText: {
+    fontWeight: 'bold',
+    fontSize: 16,
+    color: '#fff',
+    paddingVertical: 12,
+  },
+  bottomButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.Primary,
+    borderRadius: 12,
   },
 });
 export default styles;
