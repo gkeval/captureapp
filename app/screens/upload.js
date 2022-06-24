@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
   TextInput,
   Platform,
+  Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Header from '@components/header';
 import styles from './styles/upload.styles';
@@ -21,11 +23,16 @@ import {navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import {AppContext} from '../context/appContextProvider';
+import {RNS3} from 'react-native-aws3';
 
 const Upload = () => {
   const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
   const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
+  const [selectedCompany, setSelectedCompany] = useState({});
+  const {selectedImagesArray} = React.useContext(AppContext);
+  let barcodeTextInputNonState = null;
+  const [isLoading, setIsLoading] = useState(false);
 
   const DetailContainer = () => {
     const [totalFileSizeState, setTotalFileSizeState] = useState(true);
@@ -121,9 +128,10 @@ const Upload = () => {
   };
 
   const EnterBarcodeContainer = () => {
-    const [companyList, setCompanyList] = useState();
-    const [selectedCompany, setSelectedCompany] = useState({});
+    const [companyList, setCompanyList] = useState([]);
     const [barcodeTextInput, setBarcodeTextInput] = useState('');
+    // const [selectedCompany, setSelectedCompany] = useState({});
+    // const [barcodeTextInput, setBarcodeTextInput] = useState('');
     const getCompanyList = async () => {
       const companyList = await AsyncStorage.getItem('companyList');
       console.log(companyList);
@@ -146,7 +154,8 @@ const Upload = () => {
         text,
       );
       //   const finalText = text.toUpperCase();
-      const finalText = text.replace(/[^A-Za-z0-9]/g, '');
+      const finalText = text.replace(/[^A-Z0-9]/g, '');
+      barcodeTextInputNonState = finalText;
       setBarcodeTextInput(finalText);
     };
 
@@ -178,6 +187,7 @@ const Upload = () => {
               !isScanBarcodeSelected && styles.barcodeTextSelected,
               Platform.OS === 'android' && {padding: 0},
             ]}
+            autoCapitalize={'characters'}
             maxLength={10}
             editable={!isScanBarcodeSelected}
             value={barcodeTextInput}
@@ -187,7 +197,11 @@ const Upload = () => {
         {!isScanBarcodeSelected && (
           <View style={styles.companyDetailsContainer}>
             <View style={styles.barcodeTextDetailsLine} />
-            <Text style={styles.selectCompanyText}>Select Company :</Text>
+            <Text style={styles.selectCompanyText}>
+              {companyList.length > 0
+                ? 'Select Company :'
+                : 'Please Insert Company first'}
+            </Text>
             <View style={styles.companyListContainer}>
               {companyList?.map((company, index) => {
                 return (
@@ -214,6 +228,51 @@ const Upload = () => {
   };
 
   const BottomComp = () => {
+    const uploadImages = () => {
+      setIsLoading(true);
+      selectedImagesArray.forEach((element, index) => {
+        const file = {
+          // `uri` can also be a file system path (i.e. file://)
+          uri: element.node.image.uri,
+          name: element.node.image.filename,
+          type: element.node.type,
+        };
+
+        const options = {
+          keyPrefix: 'uploads/',
+          bucket: 'keval',
+          region: 'sfo3',
+          accessKey: 'HK27KQHF3OTEHARW4KSN',
+          secretKey: '5XoE2N+XZ+MPe5m+IbkeDYNh2U6/Z43Bz1WJuSW1EDI',
+          successActionStatus: 201,
+          awsUrl: 'sfo3.digitaloceanspaces.com',
+        };
+
+        RNS3.put(file, options)
+          .then(response => {
+            if (selectedImagesArray.length - 1 === index) {
+              setIsLoading(false);
+              if (response.status === 201) Alert.alert('Upload sucessful');
+            }
+            console.log(response, 'response==>');
+            if (response.status !== 201)
+              throw new Error('Failed to upload image to S3');
+            console.log(response.body, 'ewewewe');
+            /**
+             * {
+             *   postResponse: {
+             *     bucket: "your-bucket",
+             *     etag : "9f620878e06d28774406017480a59fd4",
+             *     key: "uploads/image.png",
+             *     location: "https://your-bucket.s3.amazonaws.com/uploads%2Fimage.png"
+             *   }
+             * }
+             */
+          })
+          .catch(e => alert(e));
+      });
+    };
+
     return (
       <View style={styles.bottom}>
         <TouchableOpacity
@@ -222,7 +281,39 @@ const Upload = () => {
             // companyList?.length >= 10 && styles.disabledButton,
           ]}
           //   disabled={data?.length >= 10 ? true : false}
-          onPress={() => {}}>
+          onPress={() => {
+            // uploadImages(selectedImagesArray);
+            if (isScanBarcodeSelected) {
+              if (barcodeDetails) {
+                // if (selectedCompany.suffix) {
+                uploadImages(selectedImagesArray);
+                // } else {
+                //   Alert.alert('Please select company');
+                // }
+              } else {
+                Alert.alert('Please scan barcode');
+              }
+            } else {
+              if (barcodeTextInputNonState) {
+                if (selectedCompany.suffix) {
+                  const isAllNumber = barcodeTextInputNonState.match(/^\d+$/);
+                  console.log(
+                    '🚀 ~ file: upload.js ~ line 247 ~ BottomComp ~ isAllNumber',
+                    isAllNumber,
+                  );
+                  if (!isAllNumber) {
+                  } else {
+                    Alert.alert('Please enter valid barcode');
+                  }
+                  uploadImages(selectedImagesArray);
+                } else {
+                  Alert.alert('Please select company');
+                }
+              } else {
+                Alert.alert('Please enter barcode');
+              }
+            }
+          }}>
           <Text style={styles.openText}>UPLOAD</Text>
         </TouchableOpacity>
       </View>
@@ -240,7 +331,10 @@ const Upload = () => {
   );
 
   return (
-    <Screen isLoading={false} isRadius={false} isScrollable={true}>
+    <Screen
+      isLoading={isLoading}
+      isRadius={isLoading ? true : false}
+      isScrollable={true}>
       <View style={styles.topComponent} />
       <DetailContainer />
       <View style={styles.barcodeContainer}>

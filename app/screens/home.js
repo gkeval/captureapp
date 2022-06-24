@@ -169,7 +169,7 @@ const Home = () => {
 
   const checkIosPermission = async () => {
     const status = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
-    Alert.alert(status);
+    // Alert.alert(status);
     if (status === RESULTS.GRANTED) {
       setHasStoragePermission(true);
       console.log('You have the permission!');
@@ -291,10 +291,7 @@ const Home = () => {
               setSelectedImagesArray(selectedImagesShared.value);
               navigate('Upload');
             } else {
-              Snackbar.show({
-                text: 'Please Select image',
-                duration: Snackbar.LENGTH_SHORT,
-              });
+              Alert.alert('Please Select image');
             }
           }}>
           <Text style={styles.openText}>
