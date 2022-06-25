@@ -18,19 +18,17 @@ const Screen = ({
   return (
     <View style={styles.container}>
       {isScrollable ? (
-        <KeyboardAvoidingView style={{flex: 1}} behavior="margin">
-          <ScrollView contentContainerStyle={{flex: 1}} overScrollMode="never">
-            <ImageBackground
-              source={require('../assets/images/grey_stats_icon.png')}
-              imageStyle={styles.backgroundStyle}
-              style={styles.background}>
-              <Header isRadius={isRadius} />
-              <View style={styles.screenContainer}>
-                {!isLoading ? children : <Loader />}
-              </View>
-            </ImageBackground>
-          </ScrollView>
-        </KeyboardAvoidingView>
+        <ScrollView overScrollMode="never">
+          <ImageBackground
+            source={require('../assets/images/grey_stats_icon.png')}
+            imageStyle={styles.backgroundStyle}
+            style={styles.background}>
+            <Header isRadius={isRadius} />
+            <View style={styles.screenContainer}>
+              {!isLoading ? children : <Loader />}
+            </View>
+          </ImageBackground>
+        </ScrollView>
       ) : (
         <ImageBackground
           source={require('../assets/images/grey_stats_icon.png')}

@@ -169,7 +169,7 @@ const Home = () => {
 
   const checkIosPermission = async () => {
     const status = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
-    // Alert.alert(status);
+    Alert.alert(status);
     if (status === RESULTS.GRANTED) {
       setHasStoragePermission(true);
       console.log('You have the permission!');
@@ -260,6 +260,16 @@ const Home = () => {
           Need Permission. Click Here to give Permission
         </Text>
       </Pressable>
+      // </Screen>
+    );
+  };
+
+  const NoImageFound = () => {
+    return (
+      // <Screen>
+      <View style={styles.noStoragePermissionContainer}>
+        <Text style={{color: 'black'}}>0 images found.</Text>
+      </View>
       // </Screen>
     );
   };
@@ -381,30 +391,34 @@ const Home = () => {
   return (
     <Screen isLoading={isLoading}>
       {hasStoragePermission ? (
-        <>
-          <View style={styles.downloadTextContainer}>
-            <Text style={styles.downloadText}>Images</Text>
-          </View>
-          <FlatList
-            style={styles.flatListContainer}
-            // initialNumToRender={30}
-            data={images}
-            // maxToRenderPerBatch={30}
-            // windowSize={50}
-            // extraData={selectedImages}
-            keyExtractor={keyExtractor}
-            renderItem={renderItem}
-            numColumns={3}
-            overScrollMode="never"
-            // removeClippedSubviews={true}
-            // getItemLayout={(data, index) => ({
-            //   length: IMAGE_WIDTH + 6,
-            //   offset: (IMAGE_WIDTH + 6) * index,
-            //   index,
-            // })}
-          />
-          <BottomComp />
-        </>
+        images.length > 0 ? (
+          <>
+            <View style={styles.downloadTextContainer}>
+              <Text style={styles.downloadText}>Images</Text>
+            </View>
+            <FlatList
+              style={styles.flatListContainer}
+              // initialNumToRender={30}
+              data={images}
+              // maxToRenderPerBatch={30}
+              // windowSize={50}
+              // extraData={selectedImages}
+              keyExtractor={keyExtractor}
+              renderItem={renderItem}
+              numColumns={3}
+              overScrollMode="never"
+              // removeClippedSubviews={true}
+              // getItemLayout={(data, index) => ({
+              //   length: IMAGE_WIDTH + 6,
+              //   offset: (IMAGE_WIDTH + 6) * index,
+              //   index,
+              // })}
+            />
+            <BottomComp />
+          </>
+        ) : (
+          <NoImageFound />
+        )
       ) : (
         <NoStoragePermission />
       )}
