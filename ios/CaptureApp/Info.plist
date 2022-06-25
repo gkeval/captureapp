@@ -39,11 +39,12 @@
 	<string>We need camera permisson to scan QR/Barcode</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We need Photo Library permission to display and upload Images</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need Photo Library permission to display and upload Images</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Gotham-Medium.ttf</string>
 		<string>Gotham-Medium.otf</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
@@ -55,8 +56,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>

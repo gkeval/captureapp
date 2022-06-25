@@ -12,6 +12,7 @@ import {
   Platform,
   Alert,
   KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import Header from '@components/header';
 import styles from './styles/upload.styles';
@@ -26,12 +27,12 @@ import {AppContext} from '../context/appContextProvider';
 import {RNS3} from 'react-native-aws3';
 
 const Upload = () => {
-  const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
   const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
-  const [selectedCompany, setSelectedCompany] = useState({});
-  const {selectedImagesArray} = React.useContext(AppContext);
+  //   const [selectedCompany, setSelectedCompany] = useState({});
+  //   const {selectedImagesArray} = React.useContext(AppContext);
   let barcodeTextInputNonState = null;
+  let selectedCompanyNonState = null;
   const [isLoading, setIsLoading] = useState(false);
 
   const DetailContainer = () => {
@@ -69,15 +70,22 @@ const Upload = () => {
     );
   };
 
-  const ScanBarcodeContainer = ({barcodeDetails}) => {
+  const ScanBarcodeContainer = ({
+    barcodeDetails,
+    isScanBarcodeSelected,
+    setIsScanBarcodeSelected,
+  }) => {
     return (
       <View style={styles.scanBarcodeContainer}>
-        <View style={styles.titleContainer}>
-          <Pressable
-            style={styles.radioButtonOuter}
-            onPress={() => setIsScanBarcodeSelected(true)}>
+        <Pressable
+          style={styles.titleContainer}
+          onPress={() => {
+            // selectedCompanyNonState = null;
+            setIsScanBarcodeSelected(true);
+          }}>
+          <View style={styles.radioButtonOuter}>
             {isScanBarcodeSelected && <View style={styles.radioButtonInner} />}
-          </Pressable>
+          </View>
           <Text
             style={
               isScanBarcodeSelected
@@ -86,7 +94,7 @@ const Upload = () => {
             }>
             Scan Barcode
           </Text>
-        </View>
+        </Pressable>
         <TouchableOpacity
           onPress={() => isScanBarcodeSelected && navigate('BarcodeScanner')}
           disabled={!isScanBarcodeSelected}>
@@ -127,26 +135,37 @@ const Upload = () => {
     );
   };
 
-  const EnterBarcodeContainer = () => {
+  const EnterBarcodeContainer = ({
+    isScanBarcodeSelected,
+    setIsScanBarcodeSelected,
+  }) => {
     const [companyList, setCompanyList] = useState([]);
     const [barcodeTextInput, setBarcodeTextInput] = useState('');
+    const [isCompanyListLoading, setIsCompanyListLoading] = useState(true);
+    const [selectedCompany, setSelectedCompany] = useState({});
     // const [selectedCompany, setSelectedCompany] = useState({});
     // const [barcodeTextInput, setBarcodeTextInput] = useState('');
     const getCompanyList = async () => {
+      setIsCompanyListLoading(true);
       const companyList = await AsyncStorage.getItem('companyList');
       console.log(companyList);
       if (companyList) {
         const companyListArray = JSON.parse(companyList);
         setCompanyList(companyListArray);
       }
+      setSelectedCompany({});
+      selectedCompanyNonState = null;
+      setIsCompanyListLoading(false);
     };
 
-    useEffect(() => {
-      getCompanyList();
-      return () => {
-        // setBarcodeDetails();
-      };
-    }, []);
+    useFocusEffect(
+      React.useCallback(() => {
+        getCompanyList();
+        return () => {
+          // setBarcodeDetails();
+        };
+      }, []),
+    );
 
     const setBarcodeTextInputFunc = text => {
       console.log(
@@ -161,12 +180,12 @@ const Upload = () => {
 
     return (
       <View style={styles.scanBarcodeContainer}>
-        <View style={styles.titleContainer}>
-          <Pressable
-            style={styles.radioButtonOuter}
-            onPress={() => setIsScanBarcodeSelected(false)}>
+        <Pressable
+          style={styles.titleContainer}
+          onPress={() => setIsScanBarcodeSelected(false)}>
+          <View style={styles.radioButtonOuter}>
             {!isScanBarcodeSelected && <View style={styles.radioButtonInner} />}
-          </Pressable>
+          </View>
           <Text
             style={
               !isScanBarcodeSelected
@@ -175,7 +194,7 @@ const Upload = () => {
             }>
             Enter Code Manually
           </Text>
-        </View>
+        </Pressable>
         <View
           style={[
             styles.barcodeTextInputContainer,
@@ -194,7 +213,7 @@ const Upload = () => {
             onChangeText={setBarcodeTextInputFunc}
           />
         </View>
-        {!isScanBarcodeSelected && (
+        {!isCompanyListLoading && !isScanBarcodeSelected && (
           <View style={styles.companyDetailsContainer}>
             <View style={styles.barcodeTextDetailsLine} />
             <Text style={styles.selectCompanyText}>
@@ -208,7 +227,10 @@ const Upload = () => {
                   <Pressable
                     key={index}
                     style={styles.companyContainer}
-                    onPress={() => setSelectedCompany(company)}>
+                    onPress={() => {
+                      selectedCompanyNonState = company;
+                      setSelectedCompany(company);
+                    }}>
                     <View style={styles.companyRadioButtonOuter}>
                       {company.suffix === selectedCompany.suffix && (
                         <View style={styles.companyRadioButtonInner} />
@@ -227,7 +249,8 @@ const Upload = () => {
     );
   };
 
-  const BottomComp = () => {
+  const BottomComp = ({isScanBarcodeSelected}) => {
+    const {selectedImagesArray} = React.useContext(AppContext);
     const uploadImages = () => {
       setIsLoading(true);
       selectedImagesArray.forEach((element, index) => {
@@ -295,7 +318,7 @@ const Upload = () => {
               }
             } else {
               if (barcodeTextInputNonState) {
-                if (selectedCompany.suffix) {
+                if (selectedCompanyNonState?.suffix) {
                   const isAllNumber = barcodeTextInputNonState.match(/^\d+$/);
                   console.log(
                     '🚀 ~ file: upload.js ~ line 247 ~ BottomComp ~ isAllNumber',
@@ -330,18 +353,40 @@ const Upload = () => {
     }, [barcodeDetails]),
   );
 
+  const BarcodeContainer = () => {
+    const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
+    return (
+      <>
+        <View style={styles.barcodeContainer}>
+          <KeyboardAvoidingView style={{flex: 1}} behavior="margin">
+            <ScrollView overScrollMode="never">
+              <ScanBarcodeContainer
+                barcodeDetails={barcodeDetails}
+                isScanBarcodeSelected={isScanBarcodeSelected}
+                setIsScanBarcodeSelected={setIsScanBarcodeSelected}
+              />
+              <EnterBarcodeContainer
+                isScanBarcodeSelected={isScanBarcodeSelected}
+                setIsScanBarcodeSelected={setIsScanBarcodeSelected}
+              />
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </View>
+        <BottomComp isScanBarcodeSelected={isScanBarcodeSelected} />
+      </>
+    );
+  };
+
+  const DetailContainerMemo = React.memo(DetailContainer);
+
   return (
     <Screen
       isLoading={isLoading}
       isRadius={isLoading ? true : false}
-      isScrollable={true}>
+      isScrollable={false}>
       <View style={styles.topComponent} />
-      <DetailContainer />
-      <View style={styles.barcodeContainer}>
-        <ScanBarcodeContainer barcodeDetails={barcodeDetails} />
-        <EnterBarcodeContainer />
-      </View>
-      <BottomComp />
+      <DetailContainerMemo />
+      <BarcodeContainer />
     </Screen>
   );
 };
