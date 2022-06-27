@@ -290,7 +290,7 @@ const Home = () => {
     useDerivedValue(() => {
       runOnJS(setSelectedImagesState)(selectedImagesShared.value);
       console.log(selectedImagesShared.value.length);
-      return selectedImagesShared.value.length;
+      // return selectedImagesShared.value.length;
     }, [selectedImagesShared]);
 
     return (

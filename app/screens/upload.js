@@ -25,6 +25,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import {AppContext} from '../context/appContextProvider';
 import {RNS3} from 'react-native-aws3';
+import {S3} from '@aws-sdk/client-s3';
+import {CreateBucketCommand} from '@aws-sdk/client-s3';
+import moment from 'moment';
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
@@ -251,18 +254,54 @@ const Upload = () => {
 
   const BottomComp = ({isScanBarcodeSelected}) => {
     const {selectedImagesArray} = React.useContext(AppContext);
-    const uploadImages = () => {
+    const uploadImages = async uploadPath => {
+      console.log(
+        '🚀 ~ file: upload.js ~ line 257 ~ BottomComp ~ uploadPath',
+        uploadPath,
+      );
       setIsLoading(true);
+      // try {
+      //   const s3Client = new S3({
+      //     endpoint: {hostname: 'sfo3.digitaloceanspaces.com'},
+      //     region: 'us-east-1',
+      //     credentials: {
+      //       accessKeyId: 'HK27KQHF3OTEHARW4KSN',
+      //       secretAccessKey: '5XoE2N+XZ+MPe5m+IbkeDYNh2U6/Z43Bz1WJuSW1EDI',
+      //     },
+      //   });
+
+      //   const bucketParams = {Bucket: uploadPath?.companyAbbreviation};
+
+      //   const data = await s3Client.send(new CreateBucketCommand(bucketParams));
+      //   console.log('Success', data);
+      // } catch (error) {
+      //   console.log('BUCKET CREATION FAILED', error);
+      // }
+
+      const currentDateAndTime = moment().format('YYYYMMDD_HHMMSS');
+
+      let optionalCharacter = '';
+      if (uploadPath?.afterPipeData) {
+        uploadPath?.afterPipeData.length === 3
+          ? (optionalCharacter = `_WF_${uploadPath?.afterPipeData[2]}`)
+          : (optionalCharacter = '');
+      }
+
       selectedImagesArray.forEach((element, index) => {
+        const fileNameOriginal = element.node.image.filename
+          .replace('.jpg', '')
+          .replace('.jpeg', '')
+          .replace('.mp4', '');
+        const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials}_${fileNameOriginal}${optionalCharacter}`;
         const file = {
           // `uri` can also be a file system path (i.e. file://)
           uri: element.node.image.uri,
-          name: element.node.image.filename,
+          name: fileName,
           type: element.node.type,
         };
 
         const options = {
-          keyPrefix: 'uploads/',
+          keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
           bucket: 'keval',
           region: 'sfo3',
           accessKey: 'HK27KQHF3OTEHARW4KSN',
@@ -292,27 +331,108 @@ const Upload = () => {
              * }
              */
           })
-          .catch(e => alert(e));
+          .catch(e => {
+            console.log(e);
+            alert(e);
+          });
       });
+    };
+
+    const prepareDocumentPath = (barcodeBeforePipe, company, afterPipeData) => {
+      const companyAbbreviation = company?.companyAbbreviation;
+      const firstTwoCharacters = barcodeBeforePipe.substring(0, 2);
+
+      const year = 20 + barcodeBeforePipe.substring(2, 4);
+
+      const remainingNumber = barcodeBeforePipe.slice(2);
+
+      const path = `${firstTwoCharacters}/${year}/${remainingNumber}/`;
+
+      if (afterPipeData) {
+        return {
+          companyAbbreviation,
+          path,
+          company,
+          afterPipeData,
+        };
+      } else {
+        return {
+          companyAbbreviation,
+          path,
+          company,
+        };
+      }
+    };
+
+    const prepareDossierPath = (barcodeBeforePipe, company, afterPipeData) => {
+      const companyAbbreviation = company?.companyAbbreviation;
+
+      const firstCharacter = 'D';
+
+      const path = `${firstCharacter}/${barcodeBeforePipe}/`;
+
+      if (afterPipeData) {
+        return {
+          companyAbbreviation,
+          path,
+          company,
+          afterPipeData,
+        };
+      } else {
+        return {
+          companyAbbreviation,
+          path,
+          company,
+        };
+      }
+    };
+
+    const checkIsDossier = beforePipeData => {
+      if (beforePipeData[0] === 'D') {
+        console.log('dossier');
+        const beforePipeDataWithoutD = beforePipeData.slice(1);
+        const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
+        if (isAllNumeric) {
+          return true;
+        } else {
+          return false;
+        }
+      } else {
+        return false;
+      }
     };
 
     return (
       <View style={styles.bottom}>
         <TouchableOpacity
-          style={[
-            styles.bottomButton,
-            // companyList?.length >= 10 && styles.disabledButton,
-          ]}
-          //   disabled={data?.length >= 10 ? true : false}
+          style={[styles.bottomButton]}
           onPress={() => {
             // uploadImages(selectedImagesArray);
             if (isScanBarcodeSelected) {
               if (barcodeDetails) {
-                // if (selectedCompany.suffix) {
-                uploadImages(selectedImagesArray);
-                // } else {
-                //   Alert.alert('Please select company');
-                // }
+                console.log(
+                  '🚀 ~ file: upload.js ~ line 334 ~ BottomComp ~ barcodeDetails',
+                  barcodeDetails,
+                );
+
+                const beforePipeData =
+                  barcodeDetails?.barcodeData.split('|')[0];
+                const afterPipeData = barcodeDetails?.barcodeData.split('|')[1];
+
+                const uploadPath =
+                  barcodeDetails.type === 'document'
+                    ? prepareDocumentPath(
+                        beforePipeData,
+                        barcodeDetails?.company,
+                        afterPipeData,
+                      )
+                    : prepareDossierPath(
+                        beforePipeData,
+                        barcodeDetails?.company,
+                        afterPipeData,
+                      );
+
+                uploadImages(uploadPath);
               } else {
                 Alert.alert('Please scan barcode');
               }
@@ -325,10 +445,22 @@ const Upload = () => {
                     isAllNumber,
                   );
                   if (!isAllNumber) {
+                    const isDossier = checkIsDossier(barcodeTextInputNonState);
+
+                    const uploadPath = !isDossier
+                      ? prepareDocumentPath(
+                          barcodeTextInputNonState,
+                          selectedCompanyNonState,
+                        )
+                      : prepareDossierPath(
+                          barcodeTextInputNonState,
+                          selectedCompanyNonState,
+                        );
+
+                    uploadImages(uploadPath);
                   } else {
                     Alert.alert('Please enter valid barcode');
                   }
-                  uploadImages(selectedImagesArray);
                 } else {
                   Alert.alert('Please select company');
                 }
