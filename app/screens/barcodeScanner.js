@@ -162,14 +162,14 @@ const BarcodeScanner = () => {
 
   const checkAndroidPermission = async () => {
     const status = await check(PERMISSIONS.ANDROID.CAMERA);
-    if (status === RESULTS.GRANTED) {
+    if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
       console.log('You have the permission!');
     } else if (status === RESULTS.BLOCKED) {
       setHasCameraPermission(false);
     } else {
       const result = await request(PERMISSIONS.ANDROID.CAMERA);
-      if (result === RESULTS.GRANTED) {
+      if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
         console.log('You have the permission!', result);
       } else {
@@ -198,25 +198,25 @@ const BarcodeScanner = () => {
       setHasCameraPermission(false);
     } else if (status === RESULTS.DENIED) {
       const result = await request(PERMISSIONS.ANDROID.CAMERA);
-      if (result === RESULTS.GRANTED) {
+      if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
         console.log('You have the permission!', result);
       }
-    } else if (status === RESULTS.GRANTED) {
+    } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
     }
   };
 
   const checkIosPermission = async () => {
     const status = await check(PERMISSIONS.IOS.CAMERA);
-    if (status === RESULTS.GRANTED) {
+    if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
       console.log('You have the permission!');
     } else if (status === RESULTS.BLOCKED) {
       setHasCameraPermission(false);
     } else {
       const result = await request(PERMISSIONS.IOS.CAMERA);
-      if (result === RESULTS.GRANTED) {
+      if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
         console.log('You have the permission!', result);
       } else {
@@ -245,11 +245,11 @@ const BarcodeScanner = () => {
       setHasCameraPermission(false);
     } else if (status === RESULTS.DENIED) {
       const result = await request(PERMISSIONS.IOS.CAMERA);
-      if (result === RESULTS.GRANTED) {
+      if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
         console.log('You have the permission!', result);
       }
-    } else if (status === RESULTS.GRANTED) {
+    } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
     }
   };
@@ -282,7 +282,7 @@ const BarcodeScanner = () => {
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>
-            Need Camera Permission. Click Here to give Permission
+            Need Camera Permission. Click Here to allow access
           </Text>
         </Pressable>
       </Screen>
