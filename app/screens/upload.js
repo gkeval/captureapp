@@ -377,15 +377,13 @@ const Upload = () => {
     );
   };
 
-  const DetailContainerMemo = React.memo(DetailContainer);
-
   return (
     <Screen
       isLoading={isLoading}
       isRadius={isLoading ? true : false}
       isScrollable={false}>
       <View style={styles.topComponent} />
-      <DetailContainerMemo />
+      <DetailContainer />
       <BarcodeContainer />
     </Screen>
   );

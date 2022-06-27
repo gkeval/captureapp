@@ -49,7 +49,7 @@ const Home = () => {
   const [temp, setTemp] = useState();
   const [hasStoragePermission, setHasStoragePermission] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const {setSelectedImagesArray} = useContext(AppContext);
+  const {setSelectedImagesArray, setBarcodeDetails} = useContext(AppContext);
   // const memoizedValue = useMemo(() => renderItem, [selectedImages, images]);
 
   const requestStoragePermission = async () => {
@@ -257,7 +257,8 @@ const Home = () => {
         style={styles.noStoragePermissionContainer}
         onPress={requestPermission}>
         <Text style={{color: 'black'}}>
-          Need Permission. Click Here to give Permission
+          Need {Platform.OS === 'android' ? 'Storage' : 'Photo Library'}
+          Permission. Click Here to allow access
         </Text>
       </Pressable>
       // </Screen>
@@ -299,6 +300,9 @@ const Home = () => {
           onPress={() => {
             if (selectedImagesShared.value.length > 0) {
               setSelectedImagesArray(selectedImagesShared.value);
+              setBarcodeDetails(false);
+              // setSelectedImagesArray.value = [];
+              // setSelectedImages([]);
               navigate('Upload');
             } else {
               Alert.alert('Please Select image');
