@@ -10,7 +10,12 @@ import {
 import colors from '../theme/colors';
 import styles from './styles/modal.style';
 
-const UploadModal = ({visible = false, success, onClose, failed}) => {
+const UploadModal = ({
+  visible = false,
+  success = false,
+  onClose,
+  failed = false,
+}) => {
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
       <SafeAreaView style={{flex: 1}}>
