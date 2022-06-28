@@ -313,11 +313,12 @@ const Upload = () => {
         const options = {
           keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
           successActionStatus: 201,
-          bucket: 'captureapp',
-          region: 'fra1',
-          accessKey: '5OWQTEDH7POT5N2HF3DI',
-          secretKey: '97tl5cz4y8yX1mmgpBWZAEdeB6lH7jeMChwcIXnAlek',
-          awsUrl: 'fra1.digitaloceanspaces.com',
+          ...config,
+          // bucket: 'captureapp',
+          // region: 'fra1',
+          // accessKey: '5OWQTEDH7POT5N2HF3DI',
+          // secretKey: '97tl5cz4y8yX1mmgpBWZAEdeB6lH7jeMChwcIXnAlek',
+          // awsUrl: 'fra1.digitaloceanspaces.com',
         };
 
         RNS3.put(file, options)
@@ -325,7 +326,7 @@ const Upload = () => {
             if (selectedImagesArray.length - 1 === index) {
               setIsLoading(false);
               if (response.status === 201) Alert.alert('Upload sucessful');
-              goBack();
+              // goBack();
             }
             console.log(response, 'response==>');
             if (response.status !== 201)

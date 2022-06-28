@@ -79,7 +79,7 @@ const QRScanner = () => {
           }
         } else {
           Snackbar.show({
-            text: 'Company already Exists',
+            text: 'Company already exists',
             duration: Snackbar.LENGTH_SHORT,
           });
         }
@@ -128,8 +128,8 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.ANDROID.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Need Camera Permission',
-        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        'Camera access denied',
+        'Need camera access to scan QR code. Please go to settings and allow access',
         [
           {
             text: 'Cancel',
@@ -175,8 +175,8 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.IOS.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Camera Access',
-        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        'Camera access denied',
+        'Need camera access to scan QR code. Please go to settings and allow access',
         [
           {
             text: 'Cancel',
@@ -226,7 +226,7 @@ const QRScanner = () => {
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>
-            Need Camera Permission. Click Here to allow access
+            Need Camera access. Click Here to allow
           </Text>
         </Pressable>
       </Screen>

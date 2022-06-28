@@ -143,8 +143,8 @@ const Home = () => {
     const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Storage Permission Denied',
-        'Need Storage Permission to Display and upload Images. Please go to settings and enable Camera Permission',
+        'Storage access denied',
+        'Need Storage Permission to Display and upload Images. Please go to settings and allow camera access',
         [
           {
             text: 'Cancel',
@@ -206,8 +206,8 @@ const Home = () => {
     );
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Photo Library Access',
-        'Need Photo Library Access to display and upload Images. Please go to settings and enable Camera Permission',
+        'Photo Library Access denied',
+        'Need Photo Library Access to display and upload Images. Please go to settings and allow camera access',
         [
           {
             text: 'Cancel',

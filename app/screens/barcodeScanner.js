@@ -140,7 +140,7 @@ const BarcodeScanner = () => {
       } else {
         setBarcodeDetails();
         Snackbar.show({
-          text: 'No companies found. Please add a company first',
+          text: '0 companies found. Please add a company first',
           duration: Snackbar.LENGTH_LONG,
         });
         // Alert.alert('No companies found', 'Please add a company first');
@@ -284,7 +284,7 @@ const BarcodeScanner = () => {
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>
-            Need Camera Permission. Click Here to allow access
+            Need Camera access. Click Here to allow access
           </Text>
         </Pressable>
       </Screen>
