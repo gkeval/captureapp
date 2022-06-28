@@ -28,6 +28,7 @@ import {
 import {goBack} from '../utils/navigationUtils';
 import {AppContext} from '../context/appContextProvider';
 import colors from '../theme/colors';
+import {decode} from 'react-native-base64';
 
 const BarcodeScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
@@ -38,8 +39,9 @@ const BarcodeScanner = () => {
 
     try {
       const companyListRaw = await AsyncStorage.getItem('companyList');
+      const decodedCompanyList = JSON.parse(decode(companyListRaw));
 
-      const companyList = JSON.parse(companyListRaw);
+      const companyList = JSON.parse(decodedCompanyList);
 
       if (companyList) {
         console.log(

@@ -28,6 +28,7 @@ import {RNS3} from 'react-native-aws3';
 import {S3} from '@aws-sdk/client-s3';
 import {CreateBucketCommand} from '@aws-sdk/client-s3';
 import moment from 'moment';
+import {decode} from 'react-native-base64';
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
@@ -153,11 +154,15 @@ const Upload = () => {
       const companyList = await AsyncStorage.getItem('companyList');
       console.log(companyList);
       if (companyList) {
-        const companyListArray = JSON.parse(companyList);
+        const decodedCompanyList = decode(JSON.parse(companyList));
+        const companyListArray = JSON.parse(decodedCompanyList);
         setCompanyList(companyListArray);
+        setSelectedCompany(setSelectedCompany(companyList[0]));
+        selectedCompanyNonState = companyList[0];
+      } else {
+        setSelectedCompany({});
+        selectedCompanyNonState = null;
       }
-      setSelectedCompany({});
-      selectedCompanyNonState = null;
       setIsCompanyListLoading(false);
     };
 
@@ -292,7 +297,7 @@ const Upload = () => {
           .replace('.jpg', '')
           .replace('.jpeg', '')
           .replace('.mp4', '');
-        const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials}_${fileNameOriginal}${optionalCharacter}`;
+        const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
         const file = {
           // `uri` can also be a file system path (i.e. file://)
           uri: element.node.image.uri,
