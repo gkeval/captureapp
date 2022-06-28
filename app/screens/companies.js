@@ -18,7 +18,7 @@ import DraggableFlatList, {
 import {navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
-import {encode, decode} from 'react-native-base64';
+import base64 from 'react-native-base64';
 
 const CompaniesList = props => {
   // const [data, setData] = useState([
@@ -38,7 +38,7 @@ const CompaniesList = props => {
 
   const setCompaniesList = async newData => {
     try {
-      const encodedCompanyList = encode(JSON.stringify(newData));
+      const encodedCompanyList = base64.encode(JSON.stringify(newData));
       await AsyncStorage.setItem('companyList', encodedCompanyList);
     } catch (error) {
       console.log(error);
@@ -135,7 +135,7 @@ const Companies = () => {
     const companyList = await AsyncStorage.getItem('companyList');
     console.log(companyList);
     if (companyList) {
-      const decodedCompanyList = decode(companyList);
+      const decodedCompanyList = base64.decode(companyList);
       const companyListArray = JSON.parse(decodedCompanyList);
       setData(companyListArray);
     } else {

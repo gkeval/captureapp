@@ -20,7 +20,7 @@ import Screen from '@components/screen';
 import DraggableFlatList, {
   ScaleDecorator,
 } from 'react-native-draggable-flatlist';
-import {navigate} from '../utils/navigationUtils';
+import {goBack, navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import {AppContext} from '../context/appContextProvider';
@@ -28,7 +28,8 @@ import {RNS3} from 'react-native-aws3';
 import {S3} from '@aws-sdk/client-s3';
 import {CreateBucketCommand} from '@aws-sdk/client-s3';
 import moment from 'moment';
-import {decode} from 'react-native-base64';
+import base64 from 'react-native-base64';
+import config from '../config/config';
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
@@ -151,14 +152,18 @@ const Upload = () => {
     // const [barcodeTextInput, setBarcodeTextInput] = useState('');
     const getCompanyList = async () => {
       setIsCompanyListLoading(true);
-      const companyList = await AsyncStorage.getItem('companyList');
-      console.log(companyList);
-      if (companyList) {
-        const decodedCompanyList = decode(JSON.parse(companyList));
+      const companyListRaw = await AsyncStorage.getItem('companyList');
+      console.log(companyListRaw);
+      if (companyListRaw) {
+        const decodedCompanyList = base64.decode(companyListRaw);
         const companyListArray = JSON.parse(decodedCompanyList);
+        console.log(
+          '🚀 ~ file: upload.js ~ line 159 ~ getCompanyList ~ companyListArray',
+          companyListArray,
+        );
         setCompanyList(companyListArray);
-        setSelectedCompany(setSelectedCompany(companyList[0]));
-        selectedCompanyNonState = companyList[0];
+        setSelectedCompany(companyListArray[0]);
+        selectedCompanyNonState = companyListArray[0];
       } else {
         setSelectedCompany({});
         selectedCompanyNonState = null;
@@ -240,7 +245,7 @@ const Upload = () => {
                       setSelectedCompany(company);
                     }}>
                     <View style={styles.companyRadioButtonOuter}>
-                      {company.suffix === selectedCompany.suffix && (
+                      {company?.suffix === selectedCompany?.suffix && (
                         <View style={styles.companyRadioButtonInner} />
                       )}
                     </View>
@@ -307,12 +312,12 @@ const Upload = () => {
 
         const options = {
           keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
-          bucket: 'keval',
-          region: 'sfo3',
-          accessKey: 'HK27KQHF3OTEHARW4KSN',
-          secretKey: '5XoE2N+XZ+MPe5m+IbkeDYNh2U6/Z43Bz1WJuSW1EDI',
           successActionStatus: 201,
-          awsUrl: 'sfo3.digitaloceanspaces.com',
+          bucket: 'captureapp',
+          region: 'fra1',
+          accessKey: '5OWQTEDH7POT5N2HF3DI',
+          secretKey: '97tl5cz4y8yX1mmgpBWZAEdeB6lH7jeMChwcIXnAlek',
+          awsUrl: 'fra1.digitaloceanspaces.com',
         };
 
         RNS3.put(file, options)
@@ -320,6 +325,7 @@ const Upload = () => {
             if (selectedImagesArray.length - 1 === index) {
               setIsLoading(false);
               if (response.status === 201) Alert.alert('Upload sucessful');
+              goBack();
             }
             console.log(response, 'response==>');
             if (response.status !== 201)

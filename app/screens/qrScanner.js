@@ -27,7 +27,7 @@ import {
 } from 'react-native-permissions';
 import {goBack} from '../utils/navigationUtils';
 import colors from '../theme/colors';
-import {encode, decode} from 'react-native-base64';
+import base64 from 'react-native-base64';
 
 const QRScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
@@ -57,7 +57,7 @@ const QRScanner = () => {
       const companyList = await AsyncStorage.getItem('companyList');
 
       if (companyList) {
-        const decodedCompany = decode(companyList);
+        const decodedCompany = base64.decode(companyList);
         const companyListArray = JSON.parse(decodedCompany);
 
         const companyAlreadyExists = companyListArray.some(
@@ -66,7 +66,9 @@ const QRScanner = () => {
         if (!companyAlreadyExists) {
           if (companyListArray.length < 10) {
             companyListArray.push(companyObject);
-            const encodedCompany = encode(JSON.stringify(companyListArray));
+            const encodedCompany = base64.encode(
+              JSON.stringify(companyListArray),
+            );
             await AsyncStorage.setItem('companyList', encodedCompany);
             goBack();
           } else {
@@ -82,9 +84,14 @@ const QRScanner = () => {
           });
         }
       } else {
+        console.log('first company');
         const companyListArray = [];
         companyListArray.push(companyObject);
-        const encodedCompany = encode(JSON.stringify(companyListArray));
+        const encodedCompany = base64.encode(JSON.stringify(companyListArray));
+        console.log(
+          '🚀 ~ file: qrScanner.js ~ line 89 ~ QRScanner ~ encodedCompany',
+          encodedCompany,
+        );
         await AsyncStorage.setItem('companyList', encodedCompany);
         goBack();
       }
