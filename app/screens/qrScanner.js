@@ -27,6 +27,7 @@ import {
 } from 'react-native-permissions';
 import {goBack} from '../utils/navigationUtils';
 import colors from '../theme/colors';
+import base64 from 'react-native-base64';
 
 const QRScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
@@ -40,8 +41,8 @@ const QRScanner = () => {
       companyAbbreviation: companyData[2],
       suffix: companyData[3],
       employeeInitials: companyData[4],
-      key: companyData[5],
-      secret: companyData[6],
+      key: base64.encode(companyData[5]),
+      secret: base64.encode(companyData[6]),
     };
 
     if (companyObject.startIdentifier !== 'PPCaptureApp') {
@@ -77,13 +78,15 @@ const QRScanner = () => {
           }
         } else {
           Snackbar.show({
-            text: 'Company already Exists',
+            text: 'Company already exists',
             duration: Snackbar.LENGTH_SHORT,
           });
         }
       } else {
+        console.log('first company');
         const companyListArray = [];
         companyListArray.push(companyObject);
+
         await AsyncStorage.setItem(
           'companyList',
           JSON.stringify(companyListArray),
@@ -123,8 +126,8 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.ANDROID.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Need Camera Permission',
-        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        'Camera access denied',
+        'Need camera access to scan QR code. Please go to settings and allow access',
         [
           {
             text: 'Cancel',
@@ -170,8 +173,8 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.IOS.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Camera Access',
-        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        'Camera access denied',
+        'Need camera access to scan QR code. Please go to settings and allow access',
         [
           {
             text: 'Cancel',
@@ -221,7 +224,7 @@ const QRScanner = () => {
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>
-            Need Camera Permission. Click Here to allow access
+            Need Camera access. Click Here to allow
           </Text>
         </Pressable>
       </Screen>
@@ -232,7 +235,7 @@ const QRScanner = () => {
     <QRCodeScanner
       cameraStyle={{height: height, width: width}}
       reactivate={true}
-      reactivateTimeout={2000}
+      reactivateTimeout={4000}
       onRead={onSuccess}
       flashMode={RNCamera.Constants.FlashMode.auto}
       showMarker={true}

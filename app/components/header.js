@@ -4,10 +4,11 @@ import styles from './styles/header.styles';
 const {width} = Dimensions.get('screen');
 import colors from '../theme/colors';
 import Menu from './menu';
+import {navigateAndSimpleReset} from '../utils/navigationUtils';
 
 const IMAGE_WIDTH = (width - 24) / 3;
 
-const Header = ({isRadius = true}) => {
+const Header = ({isRadius = true, isLogoPressable = true}) => {
   const [visible, setVisible] = useState(false);
 
   const hideMenu = () => setVisible(false);
@@ -16,13 +17,22 @@ const Header = ({isRadius = true}) => {
 
   return (
     <>
-      <Menu visible={visible} hideMenu={hideMenu} />
+      <Menu
+        visible={visible}
+        hideMenu={hideMenu}
+        isLogoPressable={isLogoPressable}
+      />
       <View style={[styles.headerContainer, isRadius && styles.headerRadius]}>
         <View style={styles.logoContainer}>
-          <Image
-            style={styles.logo}
-            source={require('../assets/images/profit_plus_without_tagline_logo.png')}
-          />
+          <Pressable
+            onPress={() => {
+              if (isLogoPressable) navigateAndSimpleReset('Home');
+            }}>
+            <Image
+              style={styles.logo}
+              source={require('../assets/images/profit_plus_without_tagline_logo.png')}
+            />
+          </Pressable>
         </View>
         <View style={styles.menuIconContainer}>
           <Pressable onPress={showMenu}>

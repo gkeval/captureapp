@@ -28,6 +28,7 @@ import {
 import {goBack} from '../utils/navigationUtils';
 import {AppContext} from '../context/appContextProvider';
 import colors from '../theme/colors';
+import base64 from 'react-native-base64';
 
 const BarcodeScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
@@ -38,10 +39,14 @@ const BarcodeScanner = () => {
 
     try {
       const companyListRaw = await AsyncStorage.getItem('companyList');
+      // let decodedCompanyList = [];
+      let companyList = [];
+      if (companyListRaw) {
+        // decodedCompanyList = base64.decode(companyListRaw);
 
-      const companyList = JSON.parse(companyListRaw);
-
-      if (companyList) {
+        companyList = JSON.parse(companyListRaw);
+      }
+      if (companyList.length > 0 && companyList) {
         console.log(
           '🚀 ~ file: barcodeScanner.js ~ line 40 ~ BarcodeScanner ~ companyList',
           companyList,
@@ -138,7 +143,7 @@ const BarcodeScanner = () => {
       } else {
         setBarcodeDetails();
         Snackbar.show({
-          text: 'No companies found. Please add a company first',
+          text: '0 companies found. Please add a company first',
           duration: Snackbar.LENGTH_LONG,
         });
         // Alert.alert('No companies found', 'Please add a company first');
@@ -282,7 +287,7 @@ const BarcodeScanner = () => {
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>
-            Need Camera Permission. Click Here to allow access
+            Need Camera access. Click Here to allow access
           </Text>
         </Pressable>
       </Screen>
@@ -293,7 +298,7 @@ const BarcodeScanner = () => {
     <QRCodeScanner
       cameraStyle={{height: height, width: width}}
       reactivate={true}
-      reactivateTimeout={2000}
+      reactivateTimeout={4000}
       onRead={onSuccess}
       flashMode={RNCamera.Constants.FlashMode.auto}
       showMarker={true}

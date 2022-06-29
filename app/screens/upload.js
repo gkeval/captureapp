@@ -20,7 +20,7 @@ import Screen from '@components/screen';
 import DraggableFlatList, {
   ScaleDecorator,
 } from 'react-native-draggable-flatlist';
-import {navigate} from '../utils/navigationUtils';
+import {goBack, navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import {AppContext} from '../context/appContextProvider';
@@ -28,6 +28,8 @@ import {RNS3} from 'react-native-aws3';
 import {S3} from '@aws-sdk/client-s3';
 import {CreateBucketCommand} from '@aws-sdk/client-s3';
 import moment from 'moment';
+import base64 from 'react-native-base64';
+import config from '../config/config';
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
@@ -150,14 +152,21 @@ const Upload = () => {
     // const [barcodeTextInput, setBarcodeTextInput] = useState('');
     const getCompanyList = async () => {
       setIsCompanyListLoading(true);
-      const companyList = await AsyncStorage.getItem('companyList');
-      console.log(companyList);
-      if (companyList) {
-        const companyListArray = JSON.parse(companyList);
+      const companyListRaw = await AsyncStorage.getItem('companyList');
+      console.log(companyListRaw);
+      if (companyListRaw) {
+        const companyListArray = JSON.parse(companyListRaw);
+        console.log(
+          '🚀 ~ file: upload.js ~ line 159 ~ getCompanyList ~ companyListArray',
+          companyListArray,
+        );
         setCompanyList(companyListArray);
+        setSelectedCompany(companyListArray[0]);
+        selectedCompanyNonState = companyListArray[0];
+      } else {
+        setSelectedCompany({});
+        selectedCompanyNonState = null;
       }
-      setSelectedCompany({});
-      selectedCompanyNonState = null;
       setIsCompanyListLoading(false);
     };
 
@@ -235,7 +244,7 @@ const Upload = () => {
                       setSelectedCompany(company);
                     }}>
                     <View style={styles.companyRadioButtonOuter}>
-                      {company.suffix === selectedCompany.suffix && (
+                      {company?.suffix === selectedCompany?.suffix && (
                         <View style={styles.companyRadioButtonInner} />
                       )}
                     </View>
@@ -292,7 +301,7 @@ const Upload = () => {
           .replace('.jpg', '')
           .replace('.jpeg', '')
           .replace('.mp4', '');
-        const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials}_${fileNameOriginal}${optionalCharacter}`;
+        const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
         const file = {
           // `uri` can also be a file system path (i.e. file://)
           uri: element.node.image.uri,
@@ -300,14 +309,17 @@ const Upload = () => {
           type: element.node.type,
         };
 
+        console.log(config);
+
         const options = {
           keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
-          bucket: 'keval',
-          region: 'sfo3',
-          accessKey: 'HK27KQHF3OTEHARW4KSN',
-          secretKey: '5XoE2N+XZ+MPe5m+IbkeDYNh2U6/Z43Bz1WJuSW1EDI',
           successActionStatus: 201,
-          awsUrl: 'sfo3.digitaloceanspaces.com',
+          ...config,
+          // bucket: 'captureapp',
+          // region: 'fra1',
+          // accessKey: '5OWQTEDH7POT5N2HF3DI',
+          // secretKey: '97tl5cz4y8yX1mmgpBWZAEdeB6lH7jeMChwcIXnAlek',
+          // awsUrl: 'fra1.digitaloceanspaces.com',
         };
 
         RNS3.put(file, options)
@@ -315,6 +327,7 @@ const Upload = () => {
             if (selectedImagesArray.length - 1 === index) {
               setIsLoading(false);
               if (response.status === 201) Alert.alert('Upload sucessful');
+              goBack();
             }
             console.log(response, 'response==>');
             if (response.status !== 201)
@@ -490,19 +503,19 @@ const Upload = () => {
     return (
       <>
         <View style={styles.barcodeContainer}>
-          <KeyboardAvoidingView style={{flex: 1}} behavior="margin">
-            <ScrollView overScrollMode="never">
-              <ScanBarcodeContainer
-                barcodeDetails={barcodeDetails}
-                isScanBarcodeSelected={isScanBarcodeSelected}
-                setIsScanBarcodeSelected={setIsScanBarcodeSelected}
-              />
-              <EnterBarcodeContainer
-                isScanBarcodeSelected={isScanBarcodeSelected}
-                setIsScanBarcodeSelected={setIsScanBarcodeSelected}
-              />
-            </ScrollView>
-          </KeyboardAvoidingView>
+          {/* <KeyboardAvoidingView style={{flex: 1}} behavior="margin"> */}
+          {/* <ScrollView overScrollMode="never"> */}
+          <ScanBarcodeContainer
+            barcodeDetails={barcodeDetails}
+            isScanBarcodeSelected={isScanBarcodeSelected}
+            setIsScanBarcodeSelected={setIsScanBarcodeSelected}
+          />
+          <EnterBarcodeContainer
+            isScanBarcodeSelected={isScanBarcodeSelected}
+            setIsScanBarcodeSelected={setIsScanBarcodeSelected}
+          />
+          {/* </ScrollView> */}
+          {/* </KeyboardAvoidingView> */}
         </View>
         <BottomComp isScanBarcodeSelected={isScanBarcodeSelected} />
       </>
@@ -513,7 +526,7 @@ const Upload = () => {
     <Screen
       isLoading={isLoading}
       isRadius={isLoading ? true : false}
-      isScrollable={false}>
+      isScrollable={true}>
       <View style={styles.topComponent} />
       <DetailContainer />
       <BarcodeContainer />
