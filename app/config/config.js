@@ -1,4 +1,4 @@
-const env = 'prod';
+const env = 'dev';
 const dev = {
   bucket: 'keval',
   region: 'sfo3',

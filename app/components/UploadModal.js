@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Modal,
@@ -7,15 +7,36 @@ import {
   TouchableOpacity,
   Image,
 } from 'react-native';
+import {AppContext} from '../context/appContextProvider';
 import colors from '../theme/colors';
+import { goBack } from '../utils/navigationUtils';
 import styles from './styles/modal.style';
 
 const UploadModal = ({
+  totalFileSize,
   visible = false,
   success = false,
   onClose,
   failed = false,
 }) => {
+  const {selectedImagesArray = []} = React.useContext(AppContext);
+  const [completedFiles, setCompletedFiles] = useState(0);
+  const [completedFilesSize, setCompletedFilesSize] = useState(0);
+
+  useEffect(() => {
+    if (selectedImagesArray.length) {
+      setCompletedFiles(selectedImagesArray.filter(i => !!i.isUploaded).length);
+      let totalFileSize = 0;
+      selectedImagesArray.forEach(item => {
+        if (item.isUploaded) {
+          totalFileSize =
+            parseInt(totalFileSize) + parseInt(item.node.image.fileSize);
+        }
+      });
+      const finalSize = parseFloat(totalFileSize / 1000 / 1000).toFixed(2);
+      setCompletedFilesSize(finalSize);
+    }
+  }, [selectedImagesArray]);
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
       <SafeAreaView style={{flex: 1}}>
@@ -28,7 +49,7 @@ const UploadModal = ({
                   source={require('../assets/images/failed.png')}
                 />
                 <Text style={styles.menuItemText}>Upload Failed</Text>
-                <TouchableOpacity style={styles.bottomButton} onPress={onClose}>
+                <TouchableOpacity style={styles.bottomButton} onPress={goBack}>
                   <Text style={styles.buttonText}>
                     {'Clear selection and back to gallery'}
                   </Text>
@@ -47,9 +68,15 @@ const UploadModal = ({
                 <Text style={styles.menuItemText}>Uploading...</Text>
                 <Text style={styles.subText}>1 min 22 sec remaining</Text>
                 <View style={styles.flexBox}>
-                  <Text style={styles.subText}>(2/8) Files</Text>
+                  <Text
+                    style={
+                      styles.subText
+                    }>{`(${completedFiles}/${selectedImagesArray.length}) Files`}</Text>
                   <Text style={styles.divider}>|</Text>
-                  <Text style={styles.subText}>(30/100 MB)</Text>
+                  <Text
+                    style={
+                      styles.subText
+                    }>{`(${completedFilesSize}/${totalFileSize} MB)`}</Text>
                 </View>
               </View>
             )}

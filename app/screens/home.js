@@ -353,7 +353,13 @@ const Home = () => {
             );
             // opacity.value = withTiming(0, {duration: 300});
           } else {
-            selectedImagesShared.value = [...selectedImagesShared.value, item];
+            selectedImagesShared.value = [
+              ...selectedImagesShared.value,
+              {
+                ...item,
+                isUploaded: false,
+              },
+            ];
             // opacity.value = withTiming(1, {duration: 300});
           }
         }}>
