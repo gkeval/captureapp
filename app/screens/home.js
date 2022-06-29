@@ -37,6 +37,7 @@ import Screen from '../components/screen';
 import {navigate} from '../utils/navigationUtils';
 import {AppContext} from '../context/appContextProvider';
 import Snackbar from 'react-native-snackbar';
+import SplashScreen from 'react-native-splash-screen';
 const {width} = Dimensions.get('window');
 
 const IMAGE_WIDTH = (width - 24) / 3;
@@ -276,6 +277,7 @@ const Home = () => {
   };
 
   useEffect(() => {
+    SplashScreen.hide();
     // Platform.OS === 'android' && requestStoragePermission();
     // getMedia();
   }, []);

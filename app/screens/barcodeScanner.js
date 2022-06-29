@@ -39,11 +39,8 @@ const BarcodeScanner = () => {
 
     try {
       const companyListRaw = await AsyncStorage.getItem('companyList');
-      // let decodedCompanyList = [];
       let companyList = [];
       if (companyListRaw) {
-        // decodedCompanyList = base64.decode(companyListRaw);
-
         companyList = JSON.parse(companyListRaw);
       }
       if (companyList.length > 0 && companyList) {
