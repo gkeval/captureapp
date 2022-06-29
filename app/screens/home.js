@@ -77,7 +77,7 @@ const Home = () => {
   const getMedia = () => {
     setIsLoading(true);
     CameraRoll.getPhotos({
-      first: 10000,
+      first: 1000,
       assetType: 'All',
       include: ['filename', 'fileSize'],
       mimeTypes: ['image/jpeg', 'video/mp4'],
@@ -144,7 +144,7 @@ const Home = () => {
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
         'Storage access denied',
-        'Need Storage Permission to Display and upload Images. Please go to settings and allow camera access',
+        'Need Storage access to Display and upload Images. Please go to settings and allow',
         [
           {
             text: 'Cancel',
@@ -207,7 +207,7 @@ const Home = () => {
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
         'Photo Library Access denied',
-        'Need Photo Library Access to display and upload Images. Please go to settings and allow camera access',
+        'Need Photo Library Access to display and upload Images. Please go to settings and allow',
         [
           {
             text: 'Cancel',
@@ -257,8 +257,8 @@ const Home = () => {
         style={styles.noStoragePermissionContainer}
         onPress={requestPermission}>
         <Text style={{color: 'black'}}>
-          Need {Platform.OS === 'android' ? 'Storage' : 'Photo Library'}
-          Permission. Click Here to allow access
+          Need {Platform.OS === 'android' ? 'Storage ' : 'Photo Library '}
+          access. Click Here to allow access
         </Text>
       </Pressable>
       // </Screen>
@@ -299,10 +299,11 @@ const Home = () => {
           style={styles.bottomButton}
           onPress={() => {
             if (selectedImagesShared.value.length > 0) {
+              setIsLoading(true);
               setSelectedImagesArray(selectedImagesShared.value);
               setBarcodeDetails(false);
-              // setSelectedImagesArray.value = [];
-              // setSelectedImages([]);
+              selectedImagesShared.value = [];
+              setSelectedImages([]);
               navigate('Upload');
             } else {
               Alert.alert('Please Select image');
@@ -393,7 +394,7 @@ const Home = () => {
   const keyExtractor = (item, index) => item.node.image.uri + index;
 
   return (
-    <Screen isLoading={isLoading}>
+    <Screen isLoading={isLoading} isLogoPressable={false}>
       {hasStoragePermission ? (
         images.length > 0 ? (
           <>

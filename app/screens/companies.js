@@ -38,8 +38,8 @@ const CompaniesList = props => {
 
   const setCompaniesList = async newData => {
     try {
-      const encodedCompanyList = base64.encode(JSON.stringify(newData));
-      await AsyncStorage.setItem('companyList', encodedCompanyList);
+      // const encodedCompanyList = base64.encode(JSON.stringify(newData));
+      await AsyncStorage.setItem('companyList', JSON.stringify(newData));
     } catch (error) {
       console.log(error);
     }
@@ -132,17 +132,22 @@ const Companies = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   const getCompanyList = async () => {
-    const companyList = await AsyncStorage.getItem('companyList');
-    console.log(companyList);
-    if (companyList) {
-      const decodedCompanyList = base64.decode(companyList);
-      const companyListArray = JSON.parse(decodedCompanyList);
-      setData(companyListArray);
-    } else {
-      const companyListArray = [];
-      setData(companyListArray);
+    try {
+      const companyList = await AsyncStorage.getItem('companyList');
+      console.log(companyList);
+      if (companyList) {
+        // const decodedCompanyList = base64.decode(companyList);
+
+        const companyListArray = JSON.parse(companyList);
+        setData(companyListArray);
+      } else {
+        const companyListArray = [];
+        setData(companyListArray);
+      }
+      setIsLoading(false);
+    } catch (e) {
+      console.log(e);
     }
-    setIsLoading(false);
   };
 
   useFocusEffect(

@@ -39,11 +39,14 @@ const BarcodeScanner = () => {
 
     try {
       const companyListRaw = await AsyncStorage.getItem('companyList');
-      const decodedCompanyList = base64.decode(companyListRaw);
+      // let decodedCompanyList = [];
+      let companyList = [];
+      if (companyListRaw) {
+        // decodedCompanyList = base64.decode(companyListRaw);
 
-      const companyList = JSON.parse(decodedCompanyList);
-
-      if (companyList) {
+        companyList = JSON.parse(companyListRaw);
+      }
+      if (companyList.length > 0 && companyList) {
         console.log(
           '🚀 ~ file: barcodeScanner.js ~ line 40 ~ BarcodeScanner ~ companyList',
           companyList,
@@ -295,7 +298,7 @@ const BarcodeScanner = () => {
     <QRCodeScanner
       cameraStyle={{height: height, width: width}}
       reactivate={true}
-      reactivateTimeout={2000}
+      reactivateTimeout={4000}
       onRead={onSuccess}
       flashMode={RNCamera.Constants.FlashMode.auto}
       showMarker={true}

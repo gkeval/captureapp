@@ -8,16 +8,28 @@ import {
   Text,
   SafeAreaView,
 } from 'react-native';
-import {navigate} from '../utils/navigationUtils';
+import {navigate, navigateAndSimpleReset} from '../utils/navigationUtils';
 import styles from './styles/menu.styles';
 
 const Menu = props => {
-  const {visible, hideMenu} = props;
+  const {visible, hideMenu, isLogoPressable = true} = props;
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
       <SafeAreaView style={{flex: 1}}>
         <Pressable style={styles.menuContainer} onPress={hideMenu}>
           <View style={styles.menu}>
+            <Pressable
+              style={styles.menuItem}
+              onPress={() => {
+                hideMenu();
+                isLogoPressable && navigateAndSimpleReset('Home');
+              }}>
+              <Image
+                style={styles.menuItemIcon}
+                source={require('../assets/images/home.png')}
+              />
+              <Text style={styles.menuItemText}>Home</Text>
+            </Pressable>
             <Pressable style={styles.menuItem}>
               <Image
                 style={styles.menuItemIcon}

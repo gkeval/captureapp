@@ -1,10 +1,10 @@
-const env = 'dev';
+const env = 'prod';
 const dev = {
   bucket: 'keval',
-  region: 'sfo2',
+  region: 'sfo3',
   accessKey: 'HK27KQHF3OTEHARW4KSN',
   secretKey: '5XoE2N+XZ+MPe5m+IbkeDYNh2U6/Z43Bz1WJuSW1EDI',
-  awsUrl: 'sfo2.digitaloceanspaces.com',
+  awsUrl: 'sfo3.digitaloceanspaces.com',
 };
 const production = {
   bucket: 'captureapp',

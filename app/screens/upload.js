@@ -155,8 +155,7 @@ const Upload = () => {
       const companyListRaw = await AsyncStorage.getItem('companyList');
       console.log(companyListRaw);
       if (companyListRaw) {
-        const decodedCompanyList = base64.decode(companyListRaw);
-        const companyListArray = JSON.parse(decodedCompanyList);
+        const companyListArray = JSON.parse(companyListRaw);
         console.log(
           '🚀 ~ file: upload.js ~ line 159 ~ getCompanyList ~ companyListArray',
           companyListArray,
@@ -310,6 +309,8 @@ const Upload = () => {
           type: element.node.type,
         };
 
+        console.log(config);
+
         const options = {
           keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
           successActionStatus: 201,
@@ -326,7 +327,7 @@ const Upload = () => {
             if (selectedImagesArray.length - 1 === index) {
               setIsLoading(false);
               if (response.status === 201) Alert.alert('Upload sucessful');
-              // goBack();
+              goBack();
             }
             console.log(response, 'response==>');
             if (response.status !== 201)
@@ -502,19 +503,19 @@ const Upload = () => {
     return (
       <>
         <View style={styles.barcodeContainer}>
-          <KeyboardAvoidingView style={{flex: 1}} behavior="margin">
-            <ScrollView overScrollMode="never">
-              <ScanBarcodeContainer
-                barcodeDetails={barcodeDetails}
-                isScanBarcodeSelected={isScanBarcodeSelected}
-                setIsScanBarcodeSelected={setIsScanBarcodeSelected}
-              />
-              <EnterBarcodeContainer
-                isScanBarcodeSelected={isScanBarcodeSelected}
-                setIsScanBarcodeSelected={setIsScanBarcodeSelected}
-              />
-            </ScrollView>
-          </KeyboardAvoidingView>
+          {/* <KeyboardAvoidingView style={{flex: 1}} behavior="margin"> */}
+          {/* <ScrollView overScrollMode="never"> */}
+          <ScanBarcodeContainer
+            barcodeDetails={barcodeDetails}
+            isScanBarcodeSelected={isScanBarcodeSelected}
+            setIsScanBarcodeSelected={setIsScanBarcodeSelected}
+          />
+          <EnterBarcodeContainer
+            isScanBarcodeSelected={isScanBarcodeSelected}
+            setIsScanBarcodeSelected={setIsScanBarcodeSelected}
+          />
+          {/* </ScrollView> */}
+          {/* </KeyboardAvoidingView> */}
         </View>
         <BottomComp isScanBarcodeSelected={isScanBarcodeSelected} />
       </>
@@ -525,7 +526,7 @@ const Upload = () => {
     <Screen
       isLoading={isLoading}
       isRadius={isLoading ? true : false}
-      isScrollable={false}>
+      isScrollable={true}>
       <View style={styles.topComponent} />
       <DetailContainer />
       <BarcodeContainer />

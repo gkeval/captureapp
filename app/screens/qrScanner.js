@@ -41,8 +41,8 @@ const QRScanner = () => {
       companyAbbreviation: companyData[2],
       suffix: companyData[3],
       employeeInitials: companyData[4],
-      key: companyData[5],
-      secret: companyData[6],
+      key: base64.encode(companyData[5]),
+      secret: base64.encode(companyData[6]),
     };
 
     if (companyObject.startIdentifier !== 'PPCaptureApp') {
@@ -57,8 +57,7 @@ const QRScanner = () => {
       const companyList = await AsyncStorage.getItem('companyList');
 
       if (companyList) {
-        const decodedCompany = base64.decode(companyList);
-        const companyListArray = JSON.parse(decodedCompany);
+        const companyListArray = JSON.parse(companyList);
 
         const companyAlreadyExists = companyListArray.some(
           company => company.suffix === companyObject.suffix,
@@ -66,10 +65,10 @@ const QRScanner = () => {
         if (!companyAlreadyExists) {
           if (companyListArray.length < 10) {
             companyListArray.push(companyObject);
-            const encodedCompany = base64.encode(
+            await AsyncStorage.setItem(
+              'companyList',
               JSON.stringify(companyListArray),
             );
-            await AsyncStorage.setItem('companyList', encodedCompany);
             goBack();
           } else {
             Snackbar.show({
@@ -87,12 +86,11 @@ const QRScanner = () => {
         console.log('first company');
         const companyListArray = [];
         companyListArray.push(companyObject);
-        const encodedCompany = base64.encode(JSON.stringify(companyListArray));
-        console.log(
-          '🚀 ~ file: qrScanner.js ~ line 89 ~ QRScanner ~ encodedCompany',
-          encodedCompany,
+
+        await AsyncStorage.setItem(
+          'companyList',
+          JSON.stringify(companyListArray),
         );
-        await AsyncStorage.setItem('companyList', encodedCompany);
         goBack();
       }
 
@@ -237,7 +235,7 @@ const QRScanner = () => {
     <QRCodeScanner
       cameraStyle={{height: height, width: width}}
       reactivate={true}
-      reactivateTimeout={2000}
+      reactivateTimeout={4000}
       onRead={onSuccess}
       flashMode={RNCamera.Constants.FlashMode.auto}
       showMarker={true}
