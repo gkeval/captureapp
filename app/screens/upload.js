@@ -44,7 +44,7 @@ const Upload = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
-  const [totalFileSizeState, setTotalFileSizeState] = useState(true);
+  const [totalFileSizeState, setTotalFileSizeState] = useState(0);
 
   const uploadImages = async uploadPath => {
     console.log(
@@ -249,7 +249,7 @@ const Upload = () => {
     setIsScanBarcodeSelected,
   }) => {
     const [companyList, setCompanyList] = useState([]);
-    const [barcodeTextInput, setBarcodeTextInput] = useState('');
+    const [barcodeTextInput, setBarcodeTextInput] = useState('SQ22000028');
     const [isCompanyListLoading, setIsCompanyListLoading] = useState(true);
     const [selectedCompany, setSelectedCompany] = useState({});
     // const [selectedCompany, setSelectedCompany] = useState({});

@@ -7,9 +7,10 @@ import {
   TouchableOpacity,
   Image,
 } from 'react-native';
+import {measureConnectionSpeed} from 'react-native-network-bandwith-speed';
 import {AppContext} from '../context/appContextProvider';
 import colors from '../theme/colors';
-import { goBack } from '../utils/navigationUtils';
+import {goBack} from '../utils/navigationUtils';
 import styles from './styles/modal.style';
 
 const UploadModal = ({
@@ -22,10 +23,48 @@ const UploadModal = ({
   const {selectedImagesArray = []} = React.useContext(AppContext);
   const [completedFiles, setCompletedFiles] = useState(0);
   const [completedFilesSize, setCompletedFilesSize] = useState(0);
+  const [estimatedTime, setEstimatedTime] = useState(0);
+  const [networkSpeed, setNetworkSpeed] = useState(0);
+
+  function secondsToTime(secs) {
+    var hours = Math.floor(secs / (60 * 60));
+
+    var divisor_for_minutes = secs % (60 * 60);
+    var minutes = Math.floor(divisor_for_minutes / 60);
+
+    var divisor_for_seconds = divisor_for_minutes % 60;
+    var seconds = Math.ceil(divisor_for_seconds);
+
+    let obj = '';
+    if (hours) obj += hours + 'hr ';
+    if (minutes) obj += minutes + 'min ';
+    if (seconds) obj += seconds + 'sec';
+    return obj;
+  }
+  const getNetworkBandwidth = async finalSize => {
+    try {
+      const networkSpeed = await measureConnectionSpeed();
+      if (networkSpeed.metric !== 'MBps') {
+        return setNetworkSpeed(finalSize / (networkSpeed.speed / 2000));
+      } else {
+        return setNetworkSpeed(finalSize / (networkSpeed.speed / 6));
+      }
+    } catch (err) {
+      console.log(err, 'error');
+    }
+  };
+  useEffect(() => {
+    if (!estimatedTime && totalFileSize) {
+      getNetworkBandwidth(totalFileSize);
+    }
+  }, [totalFileSize]);
 
   useEffect(() => {
     if (selectedImagesArray.length) {
-      setCompletedFiles(selectedImagesArray.filter(i => !!i.isUploaded).length);
+      const uploadImages = selectedImagesArray.filter(
+        i => !!i.isUploaded,
+      ).length;
+      setCompletedFiles(uploadImages);
       let totalFileSize = 0;
       selectedImagesArray.forEach(item => {
         if (item.isUploaded) {
@@ -37,6 +76,18 @@ const UploadModal = ({
       setCompletedFilesSize(finalSize);
     }
   }, [selectedImagesArray]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (networkSpeed > 0) {
+        setNetworkSpeed(networkSpeed - 1);
+        setEstimatedTime(secondsToTime(networkSpeed));
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [networkSpeed]);
+
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
       <SafeAreaView style={{flex: 1}}>
@@ -66,7 +117,9 @@ const UploadModal = ({
             ) : (
               <View>
                 <Text style={styles.menuItemText}>Uploading...</Text>
-                <Text style={styles.subText}>1 min 22 sec remaining</Text>
+                <Text style={styles.subText}>
+                  {`${estimatedTime} remaining`}
+                </Text>
                 <View style={styles.flexBox}>
                   <Text
                     style={
