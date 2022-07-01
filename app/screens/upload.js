@@ -30,24 +30,128 @@ import {CreateBucketCommand} from '@aws-sdk/client-s3';
 import moment from 'moment';
 import base64 from 'react-native-base64';
 import config from '../config/config';
+import UploadModal from '../components/UploadModal';
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
   const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
-  //   const [selectedCompany, setSelectedCompany] = useState({});
-  //   const {selectedImagesArray} = React.useContext(AppContext);
-  let barcodeTextInputNonState = null;
-  let selectedCompanyNonState = null;
+  // const [selectedCompany, setSelectedCompany] = useState({});
+  const {selectedImagesArray, setSelectedImagesArray} =
+    React.useContext(AppContext);
+  let barcodeTextInputNonState = React.useRef(null);
+  let selectedCompanyNonState = React.useRef(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [isFailed, setIsFailed] = useState(false);
+  const [totalFileSizeState, setTotalFileSizeState] = useState(0);
+
+  const uploadImages = async uploadPath => {
+    console.log(
+      '🚀 ~ file: upload.js ~ line 257 ~ BottomComp ~ uploadPath',
+      uploadPath,
+    );
+    setIsVisible(true);
+    // try {
+    //   const s3Client = new S3({
+    //     endpoint: {hostname: 'sfo3.digitaloceanspaces.com'},
+    //     region: 'us-east-1',
+    //     credentials: {
+    //       accessKeyId: 'HK27KQHF3OTEHARW4KSN',
+    //       secretAccessKey: '5XoE2N+XZ+MPe5m+IbkeDYNh2U6/Z43Bz1WJuSW1EDI',
+    //     },
+    //   });
+
+    //   const bucketParams = {Bucket: uploadPath?.companyAbbreviation};
+
+    //   const data = await s3Client.send(new CreateBucketCommand(bucketParams));
+    //   console.log('Success', data);
+    // } catch (error) {
+    //   console.log('BUCKET CREATION FAILED', error);
+    // }
+
+    const currentDateAndTime = moment().format('YYYYMMDD_HHMMSS');
+
+    let optionalCharacter = '';
+    if (uploadPath?.afterPipeData) {
+      uploadPath?.afterPipeData.length === 3
+        ? (optionalCharacter = `_WF_${uploadPath?.afterPipeData[2]}`)
+        : (optionalCharacter = '');
+    }
+
+    selectedImagesArray.forEach((element, index) => {
+      if (!element.isUploaded && !isFailed) {
+        const fileNameOriginal = element.node.image.filename
+          .replace('.jpg', '')
+          .replace('.jpeg', '')
+          .replace('.mp4', '');
+        const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
+        const file = {
+          // `uri` can also be a file system path (i.e. file://)
+          uri: element.node.image.uri,
+          name: fileName,
+          type: element.node.type,
+        };
+
+        console.log(config);
+
+        const options = {
+          keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
+          successActionStatus: 201,
+          ...config,
+          // bucket: 'captureapp',
+          // region: 'fra1',
+          // accessKey: '5OWQTEDH7POT5N2HF3DI',
+          // secretKey: '97tl5cz4y8yX1mmgpBWZAEdeB6lH7jeMChwcIXnAlek',
+          // awsUrl: 'fra1.digitaloceanspaces.com',
+        };
+
+        RNS3.put(file, options)
+          [isFailed && !isSuccess ? 'abort' : 'progress'](r => r)
+          .then(response => {
+            if (response.status === 201) {
+              selectedImagesArray[index].isUploaded = true;
+              setSelectedImagesArray([...selectedImagesArray]);
+              if (selectedImagesArray.length - 1 === index) {
+                setIsSuccess(true);
+              }
+            }
+            console.log(response, 'response==>');
+            if (response.status !== 201) {
+              setIsFailed(true);
+              setIsSuccess(false);
+              console.log(response.body, 'ewewewe');
+              throw new Error('Failed to upload image to S3');
+            }
+            /**
+             * {
+             *   postResponse: {
+             *     bucket: "your-bucket",
+             *     etag : "9f620878e06d28774406017480a59fd4",
+             *     key: "uploads/image.png",
+             *     location: "https://your-bucket.s3.amazonaws.com/uploads%2Fimage.png"
+             *   }
+             * }
+             */
+          })
+          .catch(e => {
+            console.log(e);
+            setIsSuccess(false);
+            setTimeout(() => {
+              setIsFailed(true);
+            }, 500);
+          });
+      }
+    });
+  };
 
   const DetailContainer = () => {
-    const [totalFileSizeState, setTotalFileSizeState] = useState(true);
-    const {selectedImagesArray} = React.useContext(AppContext);
+    const {selectedImagesArray, setSelectedImagesArray} =
+      React.useContext(AppContext);
 
     useEffect(() => {
       let totalFileSize = 0;
       selectedImagesArray.forEach(item => {
-        console.log(item.node.image.fileSize);
         totalFileSize =
           parseInt(totalFileSize) + parseInt(item.node.image.fileSize);
       });
@@ -85,7 +189,7 @@ const Upload = () => {
         <Pressable
           style={styles.titleContainer}
           onPress={() => {
-            // selectedCompanyNonState = null;
+            // selectedCompanyNonState.current = null;
             setIsScanBarcodeSelected(true);
           }}>
           <View style={styles.radioButtonOuter}>
@@ -145,7 +249,7 @@ const Upload = () => {
     setIsScanBarcodeSelected,
   }) => {
     const [companyList, setCompanyList] = useState([]);
-    const [barcodeTextInput, setBarcodeTextInput] = useState('');
+    const [barcodeTextInput, setBarcodeTextInput] = useState('SQ22000028');
     const [isCompanyListLoading, setIsCompanyListLoading] = useState(true);
     const [selectedCompany, setSelectedCompany] = useState({});
     // const [selectedCompany, setSelectedCompany] = useState({});
@@ -162,16 +266,17 @@ const Upload = () => {
         );
         setCompanyList(companyListArray);
         setSelectedCompany(companyListArray[0]);
-        selectedCompanyNonState = companyListArray[0];
+        selectedCompanyNonState.current = companyListArray[0];
       } else {
         setSelectedCompany({});
-        selectedCompanyNonState = null;
+        selectedCompanyNonState.current = null;
       }
       setIsCompanyListLoading(false);
     };
 
     useFocusEffect(
       React.useCallback(() => {
+        barcodeTextInputNonState.current = barcodeTextInput;
         getCompanyList();
         return () => {
           // setBarcodeDetails();
@@ -186,7 +291,7 @@ const Upload = () => {
       );
       //   const finalText = text.toUpperCase();
       const finalText = text.replace(/[^A-Z0-9]/g, '');
-      barcodeTextInputNonState = finalText;
+      barcodeTextInputNonState.current = finalText;
       setBarcodeTextInput(finalText);
     };
 
@@ -240,7 +345,7 @@ const Upload = () => {
                     key={index}
                     style={styles.companyContainer}
                     onPress={() => {
-                      selectedCompanyNonState = company;
+                      selectedCompanyNonState.current = company;
                       setSelectedCompany(company);
                     }}>
                     <View style={styles.companyRadioButtonOuter}>
@@ -261,161 +366,107 @@ const Upload = () => {
     );
   };
 
-  const BottomComp = ({isScanBarcodeSelected}) => {
-    const {selectedImagesArray} = React.useContext(AppContext);
-    const uploadImages = async uploadPath => {
-      console.log(
-        '🚀 ~ file: upload.js ~ line 257 ~ BottomComp ~ uploadPath',
-        uploadPath,
-      );
-      setIsLoading(true);
-      // try {
-      //   const s3Client = new S3({
-      //     endpoint: {hostname: 'sfo3.digitaloceanspaces.com'},
-      //     region: 'us-east-1',
-      //     credentials: {
-      //       accessKeyId: 'HK27KQHF3OTEHARW4KSN',
-      //       secretAccessKey: '5XoE2N+XZ+MPe5m+IbkeDYNh2U6/Z43Bz1WJuSW1EDI',
-      //     },
-      //   });
+  const prepareDocumentPath = (barcodeBeforePipe, company, afterPipeData) => {
+    const companyAbbreviation = company?.companyAbbreviation;
+    const firstTwoCharacters = barcodeBeforePipe.substring(0, 2);
 
-      //   const bucketParams = {Bucket: uploadPath?.companyAbbreviation};
+    const year = 20 + barcodeBeforePipe.substring(2, 4);
 
-      //   const data = await s3Client.send(new CreateBucketCommand(bucketParams));
-      //   console.log('Success', data);
-      // } catch (error) {
-      //   console.log('BUCKET CREATION FAILED', error);
-      // }
+    const remainingNumber = barcodeBeforePipe.slice(2);
 
-      const currentDateAndTime = moment().format('YYYYMMDD_HHMMSS');
+    const path = `${firstTwoCharacters}/${year}/${remainingNumber}/`;
 
-      let optionalCharacter = '';
-      if (uploadPath?.afterPipeData) {
-        uploadPath?.afterPipeData.length === 3
-          ? (optionalCharacter = `_WF_${uploadPath?.afterPipeData[2]}`)
-          : (optionalCharacter = '');
-      }
+    if (afterPipeData) {
+      return {
+        companyAbbreviation,
+        path,
+        company,
+        afterPipeData,
+      };
+    } else {
+      return {
+        companyAbbreviation,
+        path,
+        company,
+      };
+    }
+  };
 
-      selectedImagesArray.forEach((element, index) => {
-        const fileNameOriginal = element.node.image.filename
-          .replace('.jpg', '')
-          .replace('.jpeg', '')
-          .replace('.mp4', '');
-        const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
-        const file = {
-          // `uri` can also be a file system path (i.e. file://)
-          uri: element.node.image.uri,
-          name: fileName,
-          type: element.node.type,
-        };
+  const prepareDossierPath = (barcodeBeforePipe, company, afterPipeData) => {
+    const companyAbbreviation = company?.companyAbbreviation;
 
-        console.log(config);
+    const firstCharacter = 'D';
 
-        const options = {
-          keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
-          successActionStatus: 201,
-          ...config,
-          // bucket: 'captureapp',
-          // region: 'fra1',
-          // accessKey: '5OWQTEDH7POT5N2HF3DI',
-          // secretKey: '97tl5cz4y8yX1mmgpBWZAEdeB6lH7jeMChwcIXnAlek',
-          // awsUrl: 'fra1.digitaloceanspaces.com',
-        };
+    const path = `${firstCharacter}/${barcodeBeforePipe}/`;
 
-        RNS3.put(file, options)
-          .then(response => {
-            if (selectedImagesArray.length - 1 === index) {
-              setIsLoading(false);
-              if (response.status === 201) Alert.alert('Upload sucessful');
-              goBack();
-            }
-            console.log(response, 'response==>');
-            if (response.status !== 201)
-              throw new Error('Failed to upload image to S3');
-            console.log(response.body, 'ewewewe');
-            /**
-             * {
-             *   postResponse: {
-             *     bucket: "your-bucket",
-             *     etag : "9f620878e06d28774406017480a59fd4",
-             *     key: "uploads/image.png",
-             *     location: "https://your-bucket.s3.amazonaws.com/uploads%2Fimage.png"
-             *   }
-             * }
-             */
-          })
-          .progress(progress => console.log(progress))
-          .catch(e => {
-            console.log(e);
-            alert(e);
-          });
-      });
-    };
+    if (afterPipeData) {
+      return {
+        companyAbbreviation,
+        path,
+        company,
+        afterPipeData,
+      };
+    } else {
+      return {
+        companyAbbreviation,
+        path,
+        company,
+      };
+    }
+  };
 
-    const prepareDocumentPath = (barcodeBeforePipe, company, afterPipeData) => {
-      const companyAbbreviation = company?.companyAbbreviation;
-      const firstTwoCharacters = barcodeBeforePipe.substring(0, 2);
-
-      const year = 20 + barcodeBeforePipe.substring(2, 4);
-
-      const remainingNumber = barcodeBeforePipe.slice(2);
-
-      const path = `${firstTwoCharacters}/${year}/${remainingNumber}/`;
-
-      if (afterPipeData) {
-        return {
-          companyAbbreviation,
-          path,
-          company,
-          afterPipeData,
-        };
-      } else {
-        return {
-          companyAbbreviation,
-          path,
-          company,
-        };
-      }
-    };
-
-    const prepareDossierPath = (barcodeBeforePipe, company, afterPipeData) => {
-      const companyAbbreviation = company?.companyAbbreviation;
-
-      const firstCharacter = 'D';
-
-      const path = `${firstCharacter}/${barcodeBeforePipe}/`;
-
-      if (afterPipeData) {
-        return {
-          companyAbbreviation,
-          path,
-          company,
-          afterPipeData,
-        };
-      } else {
-        return {
-          companyAbbreviation,
-          path,
-          company,
-        };
-      }
-    };
-
-    const checkIsDossier = beforePipeData => {
-      if (beforePipeData[0] === 'D') {
-        console.log('dossier');
-        const beforePipeDataWithoutD = beforePipeData.slice(1);
-        const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
-        if (isAllNumeric) {
-          return true;
-        } else {
-          return false;
-        }
+  const checkIsDossier = beforePipeData => {
+    if (beforePipeData[0] === 'D') {
+      console.log('dossier');
+      const beforePipeDataWithoutD = beforePipeData.slice(1);
+      const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
+      if (isAllNumeric) {
+        return true;
       } else {
         return false;
       }
-    };
+    } else {
+      return false;
+    }
+  };
+  const barcodePath = () => {
+    const beforePipeData = barcodeDetails?.barcodeData.split('|')[0];
+    const afterPipeData = barcodeDetails?.barcodeData.split('|')[1];
 
+    const uploadPath =
+      barcodeDetails.type === 'document'
+        ? prepareDocumentPath(
+            beforePipeData,
+            barcodeDetails?.company,
+            afterPipeData,
+          )
+        : prepareDossierPath(
+            beforePipeData,
+            barcodeDetails?.company,
+            afterPipeData,
+          );
+    return uploadPath;
+  };
+  const uploadPaths = () => {
+    console.log(
+      '🚀 ~ file: upload.js ~ line 453 ~ uploadPaths ~ barcodeTextInputNonState.current',
+      barcodeTextInputNonState.current,
+    );
+    const isDossier = checkIsDossier(barcodeTextInputNonState.current);
+
+    const uploadPath = !isDossier
+      ? prepareDocumentPath(
+          barcodeTextInputNonState.current,
+          selectedCompanyNonState.current,
+        )
+      : prepareDossierPath(
+          barcodeTextInputNonState.current,
+          selectedCompanyNonState.current,
+        );
+    return uploadPath;
+  };
+
+  const BottomComp = ({isScanBarcodeSelected}) => {
     return (
       <View style={styles.bottom}>
         <TouchableOpacity
@@ -429,49 +480,21 @@ const Upload = () => {
                   barcodeDetails,
                 );
 
-                const beforePipeData =
-                  barcodeDetails?.barcodeData.split('|')[0];
-                const afterPipeData = barcodeDetails?.barcodeData.split('|')[1];
-
-                const uploadPath =
-                  barcodeDetails.type === 'document'
-                    ? prepareDocumentPath(
-                        beforePipeData,
-                        barcodeDetails?.company,
-                        afterPipeData,
-                      )
-                    : prepareDossierPath(
-                        beforePipeData,
-                        barcodeDetails?.company,
-                        afterPipeData,
-                      );
-
-                uploadImages(uploadPath);
+                uploadImages(barcodePath());
               } else {
                 Alert.alert('Please scan barcode');
               }
             } else {
-              if (barcodeTextInputNonState) {
-                if (selectedCompanyNonState?.suffix) {
-                  const isAllNumber = barcodeTextInputNonState.match(/^\d+$/);
+              if (barcodeTextInputNonState.current) {
+                if (selectedCompanyNonState.current?.suffix) {
+                  const isAllNumber =
+                    barcodeTextInputNonState.current.match(/^\d+$/);
                   console.log(
                     '🚀 ~ file: upload.js ~ line 247 ~ BottomComp ~ isAllNumber',
                     isAllNumber,
                   );
                   if (!isAllNumber) {
-                    const isDossier = checkIsDossier(barcodeTextInputNonState);
-
-                    const uploadPath = !isDossier
-                      ? prepareDocumentPath(
-                          barcodeTextInputNonState,
-                          selectedCompanyNonState,
-                        )
-                      : prepareDossierPath(
-                          barcodeTextInputNonState,
-                          selectedCompanyNonState,
-                        );
-
-                    uploadImages(uploadPath);
+                    uploadImages(uploadPaths());
                   } else {
                     Alert.alert('Please enter valid barcode');
                   }
@@ -522,12 +545,34 @@ const Upload = () => {
       </>
     );
   };
-
+  const OnCloseHandler = () => {
+    if (isSuccess) return goBack();
+    if (isFailed && !isSuccess) {
+      setIsSuccess(false);
+      setIsFailed(false);
+      setTimeout(() => {
+        uploadImages(barcodeDetails ? barcodePath() : uploadPaths());
+      }, 200);
+      return;
+    }
+    if (!isFailed && !isSuccess) {
+      setIsFailed(true);
+    } else {
+      goBack();
+    }
+  };
   return (
     <Screen
       isLoading={isLoading}
       isRadius={isLoading ? true : false}
       isScrollable={true}>
+      <UploadModal
+        totalFileSize={totalFileSizeState}
+        visible={isVisible}
+        success={isSuccess}
+        failed={isFailed}
+        onClose={OnCloseHandler}
+      />
       <View style={styles.topComponent} />
       <DetailContainer />
       <BarcodeContainer />
