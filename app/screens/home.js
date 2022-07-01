@@ -38,6 +38,7 @@ import {navigate} from '../utils/navigationUtils';
 import {AppContext} from '../context/appContextProvider';
 import Snackbar from 'react-native-snackbar';
 import SplashScreen from 'react-native-splash-screen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const {width} = Dimensions.get('window');
 
 const IMAGE_WIDTH = (width - 24) / 3;
@@ -105,6 +106,20 @@ const Home = () => {
   };
 
   useEffect(() => {
+    const obj = {
+      startIdentifier: 'pp',
+      companyName: 'Cat Solutions',
+      companyAbbreviation: 'CAT',
+      suffix: 'CT',
+      employeeInitials: 'abc',
+      key: 'abcd',
+      secret: 'efgh',
+    };
+
+    const array = [obj];
+
+    // AsyncStorage.setItem('companyList', JSON.stringify(array));
+
     // console.log(images);
   }, [images]);
 

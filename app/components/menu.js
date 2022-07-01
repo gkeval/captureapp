@@ -30,7 +30,12 @@ const Menu = props => {
               />
               <Text style={styles.menuItemText}>Home</Text>
             </Pressable>
-            <Pressable style={styles.menuItem}>
+            <Pressable
+              style={styles.menuItem}
+              onPress={() => {
+                hideMenu();
+                navigate('Language');
+              }}>
               <Image
                 style={styles.menuItemIcon}
                 source={require('../assets/images/Language.png')}

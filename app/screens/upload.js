@@ -344,6 +344,7 @@ const Upload = () => {
              * }
              */
           })
+          .progress(progress => console.log(progress))
           .catch(e => {
             console.log(e);
             alert(e);
