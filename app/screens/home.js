@@ -53,6 +53,7 @@ const Home = () => {
   const [hasStoragePermission, setHasStoragePermission] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const {setSelectedImagesArray, setBarcodeDetails} = useContext(AppContext);
+  const [endCursor, setEndCursor] = useState(null);
   // const memoizedValue = useMemo(() => renderItem, [selectedImages, images]);
 
   const requestStoragePermission = async () => {
@@ -97,6 +98,27 @@ const Home = () => {
         //   };
         // });
         setImages(r.edges);
+        setEndCursor(r?.page_info?.end_cursor);
+        setIsLoading(false);
+      })
+      .catch(err => {
+        console.log(err);
+        Alert.alert(err?.message);
+        setIsLoading(false);
+      });
+  };
+
+  const getNextPage = () => {
+    CameraRoll.getPhotos({
+      first: 10000,
+      after: endCursor,
+      assetType: 'All',
+      include: ['filename', 'fileSize'],
+      mimeTypes: ['image/jpeg', 'video/mp4'],
+    })
+      .then(r => {
+        setImages(images => [...images, ...r.edges]);
+        setEndCursor(r?.page_info?.end_cursor);
         setIsLoading(false);
       })
       .catch(err => {
@@ -107,20 +129,17 @@ const Home = () => {
   };
 
   useEffect(() => {
-    const obj = {
-      startIdentifier: 'pp',
-      companyName: 'Cat Solutions',
-      companyAbbreviation: 'CAT',
-      suffix: 'CT',
-      employeeInitials: 'abc',
-      key: 'abcd',
-      secret: 'efgh',
-    };
-
-    const array = [obj];
-
+    // const obj = {
+    //   startIdentifier: 'pp',
+    //   companyName: 'Cat Solutions',
+    //   companyAbbreviation: 'CAT',
+    //   suffix: 'CT',
+    //   employeeInitials: 'abc',
+    //   key: 'abcd',
+    //   secret: 'efgh',
+    // };
+    // const array = [obj];
     // AsyncStorage.setItem('companyList', JSON.stringify(array));
-
     // console.log(images);
   }, [images]);
 
@@ -472,6 +491,12 @@ const Home = () => {
               renderItem={renderItem}
               numColumns={3}
               overScrollMode="never"
+              onEndReachedThreshold={0.94}
+              onEndReached={() => {
+                if (endCursor) {
+                  getNextPage();
+                }
+              }}
               // removeClippedSubviews={true}
               // getItemLayout={(data, index) => ({
               //   length: IMAGE_WIDTH + 6,

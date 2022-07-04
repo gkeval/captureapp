@@ -54,7 +54,12 @@ const Menu = props => {
               />
               <Text style={styles.menuItemText}>Companies</Text>
             </Pressable>
-            <Pressable style={styles.menuItem}>
+            <Pressable
+              style={styles.menuItem}
+              onPress={() => {
+                hideMenu();
+                navigate('AboutUs');
+              }}>
               <Image
                 style={styles.menuItemIcon}
                 source={require('../assets/images/white_about.png')}

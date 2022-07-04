@@ -316,8 +316,13 @@ const Upload = () => {
             text: 'Invalid Barcode',
             duration: Snackbar.LENGTH_SHORT,
           });
-          barcodeTextInputNonState.current = finalText.slice(0, -1);
-          setBarcodeTextInput(finalText.slice(0, -1));
+          // barcodeTextInputNonState.current = finalText.slice(0, -1);
+          // setBarcodeTextInput(finalText.slice(0, -1));
+          const finalTextToSet =
+            finalText.substring(0, 1) +
+            beforePipeDataWithoutD.replace(/[^0-9]/g, '');
+          barcodeTextInputNonState.current = finalTextToSet;
+          setBarcodeTextInput(finalTextToSet);
         }
       } else if (
         finalText[0]?.match(/^[A-Z0-9_.]+$/) &&
@@ -336,8 +341,13 @@ const Upload = () => {
               text: 'Invalid Barcode',
               duration: Snackbar.LENGTH_SHORT,
             });
-            barcodeTextInputNonState.current = finalText.slice(0, -1);
-            setBarcodeTextInput(finalText.slice(0, -1));
+            // barcodeTextInputNonState.current = finalText.slice(0, -1);
+            // setBarcodeTextInput(finalText.slice(0, -1));
+            const finalTextToSet =
+              finalText.substring(0, 2) +
+              beforePipeDataWithoutFirstTwoCharacter.replace(/[^0-9]/g, '');
+            barcodeTextInputNonState.current = finalTextToSet;
+            setBarcodeTextInput(finalTextToSet);
           }
         } else {
           barcodeTextInputNonState.current = finalText;

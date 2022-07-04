@@ -10,6 +10,7 @@ import Upload from '../screens/upload';
 import BarcodeScanner from '../screens/barcodeScanner';
 import AppContextProvider from '../context/appContextProvider';
 import Language from '../screens/language';
+import AboutUs from '../screens/aboutUs';
 
 const Stack = createNativeStackNavigator();
 
@@ -29,6 +30,7 @@ const ApplicationNavigator = () => {
             <Stack.Screen name="Upload" component={Upload} />
             <Stack.Screen name="BarcodeScanner" component={BarcodeScanner} />
             <Stack.Screen name="Language" component={Language} />
+            <Stack.Screen name="AboutUs" component={AboutUs} />
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaView>
