@@ -10,6 +10,7 @@ import {
   Pressable,
   Platform,
   Alert,
+  AppState,
 } from 'react-native';
 import CameraRoll from '@react-native-community/cameraroll';
 import {PermissionsAndroid} from 'react-native';
@@ -79,7 +80,7 @@ const Home = () => {
   const getMedia = () => {
     setIsLoading(true);
     CameraRoll.getPhotos({
-      first: 1000,
+      first: 10000,
       assetType: 'All',
       include: ['filename', 'fileSize'],
       mimeTypes: ['image/jpeg', 'video/mp4'],
@@ -210,8 +211,8 @@ const Home = () => {
       }
       console.log('No permission');
     }
-    setHasStoragePermission(true);
-    getMedia();
+    // setHasStoragePermission(true);
+    // getMedia();
   };
 
   const requestIosPermission = async () => {
@@ -285,7 +286,7 @@ const Home = () => {
     return (
       // <Screen>
       <View style={styles.noStoragePermissionContainer}>
-        <Text style={{color: 'black'}}>0 images found.</Text>
+        <Text style={{color: 'black'}}>0 Images found.</Text>
       </View>
       // </Screen>
     );
@@ -295,7 +296,33 @@ const Home = () => {
     SplashScreen.hide();
     // Platform.OS === 'android' && requestStoragePermission();
     // getMedia();
+
+    const appStateChangeEvent = AppState.addEventListener(
+      'change',
+      appState => {
+        if (appState === 'active') {
+          if (Platform.OS === 'android') {
+            console.log('android');
+            checkAndroidPermission();
+          } else {
+            checkIosPermission();
+
+            console.log('ios');
+          }
+        }
+      },
+    );
+    return () => {
+      appStateChangeEvent.remove();
+    };
   }, []);
+
+  useEffect(() => {
+    console.log(
+      '🚀 ~ file: Home.js ~ line 303 ~ useEffect ~ hasStoragePermission',
+      hasStoragePermission,
+    );
+  }, [hasStoragePermission]);
 
   const BottomComp = () => {
     const [selectedImages, setSelectedImages] = useState([]);
@@ -310,20 +337,30 @@ const Home = () => {
       // return selectedImagesShared.value.length;
     }, [selectedImagesShared]);
 
+    const getCompanyList = async () => {
+      const companyListRaw = await AsyncStorage.getItem('companyList');
+      return companyListRaw ? true : false;
+    };
+
     return (
       <View style={styles.bottom}>
         <TouchableOpacity
           style={styles.bottomButton}
-          onPress={() => {
-            if (selectedImagesShared.value.length > 0) {
-              setIsLoading(true);
-              setSelectedImagesArray(selectedImagesShared.value);
-              setBarcodeDetails(false);
-              selectedImagesShared.value = [];
-              setSelectedImages([]);
-              navigate('Upload');
+          onPress={async () => {
+            const isCompanyExists = await getCompanyList();
+            if (isCompanyExists) {
+              if (selectedImagesShared.value.length > 0) {
+                setIsLoading(true);
+                setSelectedImagesArray(selectedImagesShared.value);
+                setBarcodeDetails(false);
+                selectedImagesShared.value = [];
+                setSelectedImages([]);
+                navigate('Upload');
+              } else {
+                Alert.alert('Please Select image');
+              }
             } else {
-              Alert.alert('Please Select image');
+              Alert.alert('0 Companies found. Please add a company first');
             }
           }}>
           <Text style={styles.openText}>
@@ -344,9 +381,9 @@ const Home = () => {
           image => image.node.image.uri === item.node.image.uri,
         )
       ) {
-        opacity.value = withTiming(1, {duration: 300});
+        opacity.value = 1;
       } else {
-        opacity.value = withTiming(0, {duration: 300});
+        opacity.value = 0;
       }
     }, [selectedImagesShared]);
 

@@ -92,14 +92,24 @@ const BarcodeScanner = () => {
               isAllNumeric,
             );
             if (isAllNumeric) {
-              isDossier = true;
-              await setBarcodeDetails({
-                type: 'dossier',
-                barcodeData: data,
-                company: company,
-              });
-              barcodeData = {type: 'dossier', barcodeData: data};
-              goBack();
+              if (beforePipeData.length <= 7) {
+                isDossier = true;
+                await setBarcodeDetails({
+                  type: 'dossier',
+                  barcodeData: data,
+                  company: company,
+                });
+                barcodeData = {type: 'dossier', barcodeData: data};
+                goBack();
+                return true;
+              }
+              //   Snackbar.show({
+              //     text: 'Invalid barcode',
+              //     duration: Snackbar.LENGTH_SHORT,
+              //   });
+              //   setBarcodeDetails();
+              //   return false;
+              // }
             }
           }
 
@@ -110,13 +120,21 @@ const BarcodeScanner = () => {
             const firstValid = firstTwoCharacters.match(/^[A-Z0-9_.]+$/);
             const restValid = restCharacters.match(/^[0-9_.]+$/);
             if (firstValid && restValid) {
-              await setBarcodeDetails({
-                type: 'document',
-                barcodeData: data,
-                company: company,
-              });
-              barcodeData = {type: 'document', barcodeData: data};
-              goBack();
+              if (restCharacters.length === 8) {
+                await setBarcodeDetails({
+                  type: 'document',
+                  barcodeData: data,
+                  company: company,
+                });
+                barcodeData = {type: 'document', barcodeData: data};
+                goBack();
+              } else {
+                setBarcodeDetails();
+                Snackbar.show({
+                  text: 'Invalid barcode',
+                  duration: Snackbar.LENGTH_LONG,
+                });
+              }
             } else {
               setBarcodeDetails();
               Snackbar.show({

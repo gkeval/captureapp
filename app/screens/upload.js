@@ -31,6 +31,8 @@ import moment from 'moment';
 import base64 from 'react-native-base64';
 import config from '../config/config';
 import UploadModal from '../components/UploadModal';
+import Snackbar from 'react-native-snackbar';
+import {TapGestureHandler} from 'react-native-gesture-handler';
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
@@ -249,11 +251,13 @@ const Upload = () => {
     setIsScanBarcodeSelected,
   }) => {
     const [companyList, setCompanyList] = useState([]);
-    const [barcodeTextInput, setBarcodeTextInput] = useState('SQ22000028');
+    const [barcodeTextInput, setBarcodeTextInput] = useState('');
     const [isCompanyListLoading, setIsCompanyListLoading] = useState(true);
     const [selectedCompany, setSelectedCompany] = useState({});
     // const [selectedCompany, setSelectedCompany] = useState({});
     // const [barcodeTextInput, setBarcodeTextInput] = useState('');
+    const [isEditable, setIsEditable] = useState(true);
+
     const getCompanyList = async () => {
       setIsCompanyListLoading(true);
       const companyListRaw = await AsyncStorage.getItem('companyList');
@@ -289,11 +293,74 @@ const Upload = () => {
         '🚀 ~ file: upload.js ~ line 143 ~ EnterBarcodeContainer ~ text',
         text,
       );
-      //   const finalText = text.toUpperCase();
-      const finalText = text.replace(/[^A-Z0-9]/g, '');
-      barcodeTextInputNonState.current = finalText;
-      setBarcodeTextInput(finalText);
+      const capitalizedText = text.toUpperCase();
+      // console.log(
+      //   '🚀 ~ file: upload.js ~ line 293 ~ Upload ~ capitalizedText',
+      //   capitalizedText,
+      // );
+      const finalText = capitalizedText.replace(/[^A-Z0-9]/g, '');
+
+      if (finalText[0] === 'D' && /^\d+$/.test(finalText[1])) {
+        const beforePipeDataWithoutD = finalText.slice(1);
+        const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
+        if (isAllNumeric) {
+          // if (finalText.length < 7) {
+          barcodeTextInputNonState.current = finalText;
+          setBarcodeTextInput(finalText);
+          // } else {
+          //   barcodeTextInputNonState.current = finalText.slice(0, -1);
+          //   setBarcodeTextInput(finalText.slice(0, -1));
+          // }
+        } else {
+          Snackbar.show({
+            text: 'Invalid Barcode',
+            duration: Snackbar.LENGTH_SHORT,
+          });
+          barcodeTextInputNonState.current = finalText.slice(0, -1);
+          setBarcodeTextInput(finalText.slice(0, -1));
+        }
+      } else if (
+        finalText[0]?.match(/^[A-Z0-9_.]+$/) &&
+        finalText[1]?.match(/^[A-Z0-9_.]+$/)
+      ) {
+        const beforePipeDataWithoutFirstTwoCharacter = finalText.slice(2);
+        const isAllNumeric = /^\d+$/.test(
+          beforePipeDataWithoutFirstTwoCharacter,
+        );
+        if (finalText.length > 2) {
+          if (isAllNumeric) {
+            barcodeTextInputNonState.current = finalText;
+            setBarcodeTextInput(finalText);
+          } else {
+            Snackbar.show({
+              text: 'Invalid Barcode',
+              duration: Snackbar.LENGTH_SHORT,
+            });
+            barcodeTextInputNonState.current = finalText.slice(0, -1);
+            setBarcodeTextInput(finalText.slice(0, -1));
+          }
+        } else {
+          barcodeTextInputNonState.current = finalText;
+          setBarcodeTextInput(finalText);
+        }
+      } else if (finalText[0]?.match(/^[A-Z0-9_.]+$/)) {
+        barcodeTextInputNonState.current = finalText;
+        setBarcodeTextInput(finalText);
+      } else if (finalText.length === 0) {
+        barcodeTextInputNonState.current = finalText;
+        setBarcodeTextInput(finalText);
+      } else {
+        Snackbar.show({
+          text: 'Invalid Barcode',
+          duration: Snackbar.LENGTH_SHORT,
+        });
+      }
     };
+
+    useEffect(() => {
+      // const capitalizedText = barcodeTextInput.toUpperCase();
+      // setBarcodeTextInput(capitalizedText);
+    }, [barcodeTextInput]);
 
     return (
       <View style={styles.scanBarcodeContainer}>
@@ -323,11 +390,15 @@ const Upload = () => {
               !isScanBarcodeSelected && styles.barcodeTextSelected,
               Platform.OS === 'android' && {padding: 0},
             ]}
-            autoCapitalize={'characters'}
+            // autoCapitalize={'characters'}
             maxLength={10}
-            editable={!isScanBarcodeSelected}
+            editable={
+              !isScanBarcodeSelected && isEditable && companyList.length > 0
+            }
             value={barcodeTextInput}
             onChangeText={setBarcodeTextInputFunc}
+            secureTextEntry={Platform.OS === 'ios' ? false : true}
+            keyboardType={Platform.OS === 'ios' ? null : 'visible-password'}
           />
         </View>
         {!isCompanyListLoading && !isScanBarcodeSelected && (
@@ -421,7 +492,11 @@ const Upload = () => {
       const beforePipeDataWithoutD = beforePipeData.slice(1);
       const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
       if (isAllNumeric) {
-        return true;
+        if (beforePipeData.length <= 8) {
+          return true;
+        } else {
+          return false;
+        }
       } else {
         return false;
       }
@@ -466,6 +541,44 @@ const Upload = () => {
     return uploadPath;
   };
 
+  const checkBarcode = finalText => {
+    let isNotDossier = true;
+    if (finalText[0] === 'D' && /^\d+$/.test(finalText[1])) {
+      const beforePipeDataWithoutD = finalText.slice(1);
+      const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
+      if (isAllNumeric) {
+        if (finalText.length < 7) {
+          return true;
+        } else {
+          isNotDossier = false;
+        }
+      } else {
+        isNotDossier = false;
+      }
+    } else {
+      isNotDossier = false;
+    }
+    if (
+      finalText[0]?.match(/^[A-Z0-9_.]+$/) &&
+      finalText[1]?.match(/^[A-Z0-9_.]+$/) &&
+      !isNotDossier
+    ) {
+      const beforePipeDataWithoutFirstTwoCharacter = finalText.slice(2);
+      const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutFirstTwoCharacter);
+      if (isAllNumeric) {
+        if (beforePipeDataWithoutFirstTwoCharacter.length === 8) {
+          return true;
+        } else {
+          return false;
+        }
+      } else {
+        return false;
+      }
+    } else {
+      return false;
+    }
+  };
+
   const BottomComp = ({isScanBarcodeSelected}) => {
     return (
       <View style={styles.bottom}>
@@ -493,7 +606,10 @@ const Upload = () => {
                     '🚀 ~ file: upload.js ~ line 247 ~ BottomComp ~ isAllNumber',
                     isAllNumber,
                   );
-                  if (!isAllNumber) {
+                  if (
+                    !isAllNumber &&
+                    checkBarcode(barcodeTextInputNonState.current)
+                  ) {
                     uploadImages(uploadPaths());
                   } else {
                     Alert.alert('Please enter valid barcode');
