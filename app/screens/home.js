@@ -40,6 +40,7 @@ import {AppContext} from '../context/appContextProvider';
 import Snackbar from 'react-native-snackbar';
 import SplashScreen from 'react-native-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import PushNotification from 'react-native-push-notification';
 const {width} = Dimensions.get('window');
 
 const IMAGE_WIDTH = (width - 24) / 3;

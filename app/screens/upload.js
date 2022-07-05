@@ -33,6 +33,7 @@ import config from '../config/config';
 import UploadModal from '../components/UploadModal';
 import Snackbar from 'react-native-snackbar';
 import {TapGestureHandler} from 'react-native-gesture-handler';
+import PushNotification from 'react-native-push-notification';
 
 let isRunning = true;
 
@@ -191,6 +192,11 @@ const Upload = () => {
                         setTimeout(() => {
                           setIsFailed(true);
                         }, 500);
+                        PushNotification.localNotification({
+                          channelId: 'progress',
+                          title: 'Upload failed',
+                          message: 'Please try again',
+                        });
                         breakNeeded = true;
                         resolve('');
                         // break;
