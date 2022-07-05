@@ -20,7 +20,7 @@ const UploadModal = ({
   onClose,
   failed = false,
 }) => {
-  const {selectedImagesArray = []} = React.useContext(AppContext);
+  const {selectedImagesArray} = React.useContext(AppContext);
   const [completedFiles, setCompletedFiles] = useState(0);
   const [completedFilesSize, setCompletedFilesSize] = useState(0);
   const [estimatedTime, setEstimatedTime] = useState(0);
@@ -60,10 +60,11 @@ const UploadModal = ({
   }, [totalFileSize]);
 
   useEffect(() => {
-    if (selectedImagesArray.length) {
-      const uploadImages = selectedImagesArray.filter(
-        i => !!i.isUploaded,
-      ).length;
+    // console.log(selectedImagesArray);
+    if (selectedImagesArray?.length) {
+      // alert('going');
+      const uploadImages = selectedImagesArray.filter(i => i.isUploaded).length;
+      // alert(JSON.stringify(selectedImagesArray.map(item => item.isUploaded)));
       setCompletedFiles(uploadImages);
       let totalFileSize = 0;
       selectedImagesArray.forEach(item => {
@@ -121,10 +122,9 @@ const UploadModal = ({
                   {`${estimatedTime} remaining`}
                 </Text>
                 <View style={styles.flexBox}>
-                  <Text
-                    style={
-                      styles.subText
-                    }>{`(${completedFiles}/${selectedImagesArray.length}) Files`}</Text>
+                  <Text style={styles.subText}>{`(${completedFiles}/${
+                    selectedImagesArray?.length || 0
+                  }) Files`}</Text>
                   <Text style={styles.divider}>|</Text>
                   <Text
                     style={

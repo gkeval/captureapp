@@ -34,6 +34,8 @@ import UploadModal from '../components/UploadModal';
 import Snackbar from 'react-native-snackbar';
 import {TapGestureHandler} from 'react-native-gesture-handler';
 
+let isRunning = true;
+
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
   const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
@@ -47,8 +49,17 @@ const Upload = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
   const [totalFileSizeState, setTotalFileSizeState] = useState(0);
+  const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
+  const isFailedRef = React.useRef(false);
+
+  useEffect(() => {
+    isFailedRef.current = isFailed;
+  }, []);
 
   const uploadImages = async uploadPath => {
+    isRunning = true;
+    let breakNeeded = false;
+
     console.log(
       '🚀 ~ file: upload.js ~ line 257 ~ BottomComp ~ uploadPath',
       uploadPath,
@@ -81,8 +92,22 @@ const Upload = () => {
         : (optionalCharacter = '');
     }
 
-    selectedImagesArray.forEach((element, index) => {
-      if (!element.isUploaded && !isFailed) {
+    // selectedImagesArray.forEach(async (element, index) => {
+    for (const [index, element] of selectedImagesArray.entries()) {
+      let numOfFailes = 0;
+      console.log(
+        '🚀 ~ file: upload.js ~ line 88 ~ selectedImagesArray.forEach ~ isRunning',
+        isRunning,
+        isFailed,
+        element,
+      );
+      if (!isRunning) break;
+      // console.log(
+      //   '🚀 ~ file: upload.js ~ line 88 ~ selectedImagesArray.forEach ~ isRunning',
+      //   isFailedRef.current,
+      // );
+
+      if (!element.isUploaded) {
         const fileNameOriginal = element.node.image.filename
           .replace('.jpg', '')
           .replace('.jpeg', '')
@@ -108,43 +133,117 @@ const Upload = () => {
           // awsUrl: 'fra1.digitaloceanspaces.com',
         };
 
-        RNS3.put(file, options)
-          [isFailed && !isSuccess ? 'abort' : 'progress'](r => r)
-          .then(response => {
-            if (response.status === 201) {
-              selectedImagesArray[index].isUploaded = true;
-              setSelectedImagesArray([...selectedImagesArray]);
-              if (selectedImagesArray.length - 1 === index) {
-                setIsSuccess(true);
-              }
+        const upload = async () => {
+          const result = await RNS3.put(file, options);
+          // [isFailed && !isSuccess ? 'abort' : 'progress'](r => r)
+          if (result.status === 201) {
+            // const selectedImagesNew = selectedImagesArray;
+            // selectedImagesNew[index].isUploaded = true;
+            setSelectedImagesArray(selectedImagesArray =>
+              selectedImagesArray.map(item => {
+                if (item.node.image.uri === element.node.image.uri) {
+                  return {...item, isUploaded: true};
+                }
+                return item;
+              }),
+            );
+            if (selectedImagesArray.length - 1 === index) {
+              setIsSuccess(true);
             }
-            console.log(response, 'response==>');
-            if (response.status !== 201) {
-              setIsFailed(true);
-              setIsSuccess(false);
-              console.log(response.body, 'ewewewe');
-              throw new Error('Failed to upload image to S3');
-            }
-            /**
-             * {
-             *   postResponse: {
-             *     bucket: "your-bucket",
-             *     etag : "9f620878e06d28774406017480a59fd4",
-             *     key: "uploads/image.png",
-             *     location: "https://your-bucket.s3.amazonaws.com/uploads%2Fimage.png"
-             *   }
-             * }
-             */
-          })
-          .catch(e => {
-            console.log(e);
-            setIsSuccess(false);
-            setTimeout(() => {
-              setIsFailed(true);
-            }, 500);
-          });
+            return true;
+            // throw new Error('Failed to upload image to S3');
+          }
+          if (result.status !== 201) {
+            // return false;
+            // setIsFailed(true);
+            // setIsSuccess(false);
+            // console.log(result.body, 'ewewewe');
+            throw new Error('Failed to upload image to S3');
+          }
+        };
+
+        try {
+          await upload();
+        } catch (e) {
+          console.log(e);
+          numOfFailes++;
+          if (numOfFailes === 1) {
+            const promise1 = await new Promise(function (resolve, reject) {
+              setTimeout(async () => {
+                // alert('1st try');
+                try {
+                  const result = await upload();
+                } catch (error2) {
+                  // if (numOfFailes === 2) {
+                  const promise2 = await new Promise(function (
+                    resolve,
+                    reject,
+                  ) {
+                    setTimeout(async () => {
+                      try {
+                        // alert('2nd try');
+                        const result = await upload();
+                        resolve(result);
+                      } catch (error) {
+                        // if (numOfFailes > 2) {
+                        isRunning = false;
+                        setIsSuccess(false);
+                        setTimeout(() => {
+                          setIsFailed(true);
+                        }, 500);
+                        breakNeeded = true;
+                        resolve('');
+                        // break;
+                        // }
+                      }
+                    }, 15000);
+                  });
+                  // }
+                }
+                resolve('');
+              }, 5000);
+            });
+          }
+        }
+        if (breakNeeded) break;
+        // .then(response => {
+        //   if (response.status === 201) {
+        //     const selectedImagesNew = selectedImagesArray;
+        //     selectedImagesNew[index].isUploaded = true;
+        //     setSelectedImagesArray([...selectedImagesNew]);
+        //     if (selectedImagesArray.length - 1 === index) {
+        //       setIsSuccess(true);
+        //     }
+        //   }
+        // console.log(response, 'response==>');
+        // if (response.status !== 201) {
+        //   setIsFailed(true);
+        //   setIsSuccess(false);
+        //   console.log(response.body, 'ewewewe');
+        //   throw new Error('Failed to upload image to S3');
+        // }
+        /**
+         * {
+         *   postResponse: {
+         *     bucket: "your-bucket",
+         *     etag : "9f620878e06d28774406017480a59fd4",
+         *     key: "uploads/image.png",
+         *     location: "https://your-bucket.s3.amazonaws.com/uploads%2Fimage.png"
+         *   }
+         * }
+         */
+        // })
+        // .catch(e => {
+        //   console.log(e);
+        //   isRunning = false;
+        //   setIsSuccess(false);
+        //   setTimeout(() => {
+        //     setIsFailed(true);
+        //   }, 500);
+        // });
       }
-    });
+      // });
+    }
   };
 
   const DetailContainer = () => {
@@ -280,7 +379,7 @@ const Upload = () => {
 
     useFocusEffect(
       React.useCallback(() => {
-        barcodeTextInputNonState.current = barcodeTextInput;
+        // barcodeTextInputNonState.current = barcodeTextInput;
         getCompanyList();
         return () => {
           // setBarcodeDetails();
@@ -649,7 +748,7 @@ const Upload = () => {
   );
 
   const BarcodeContainer = () => {
-    const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
+    // const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
     return (
       <>
         <View style={styles.barcodeContainer}>
@@ -676,12 +775,17 @@ const Upload = () => {
     if (isFailed && !isSuccess) {
       setIsSuccess(false);
       setIsFailed(false);
-      setTimeout(() => {
-        uploadImages(barcodeDetails ? barcodePath() : uploadPaths());
-      }, 200);
+      // setTimeout(() => {
+      //   console.log(
+      //     '🚀 ~ file: upload.js ~ line 543 ~ OnCloseHandler',
+      //     isFailed,
+      //   );
+      uploadImages(isScanBarcodeSelected ? barcodePath() : uploadPaths());
+      // }, 1000);
       return;
     }
     if (!isFailed && !isSuccess) {
+      isRunning = false;
       setIsFailed(true);
     } else {
       goBack();
@@ -698,6 +802,7 @@ const Upload = () => {
         success={isSuccess}
         failed={isFailed}
         onClose={OnCloseHandler}
+        selectedImagesArray={selectedImagesArray}
       />
       <View style={styles.topComponent} />
       <DetailContainer />
