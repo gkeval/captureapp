@@ -6,8 +6,10 @@ import {
   SafeAreaView,
   TouchableOpacity,
   Image,
+  AppState,
 } from 'react-native';
 import {measureConnectionSpeed} from 'react-native-network-bandwith-speed';
+import PushNotification from 'react-native-push-notification';
 import {AppContext} from '../context/appContextProvider';
 import colors from '../theme/colors';
 import {goBack} from '../utils/navigationUtils';
@@ -19,8 +21,9 @@ const UploadModal = ({
   success = false,
   onClose,
   failed = false,
+  isUploading,
 }) => {
-  const {selectedImagesArray} = React.useContext(AppContext);
+  const {selectedImagesArray, string} = React.useContext(AppContext);
   const [completedFiles, setCompletedFiles] = useState(0);
   const [completedFilesSize, setCompletedFilesSize] = useState(0);
   const [estimatedTime, setEstimatedTime] = useState(0);
@@ -89,6 +92,53 @@ const UploadModal = ({
     return () => clearInterval(interval);
   }, [networkSpeed]);
 
+  useEffect(() => {
+    if (AppState.currentState === 'background') {
+      console.log('notification');
+      PushNotification.localNotification({
+        id: '1',
+        channelId: 'progress',
+        title: string.Uploading,
+        message: `${completedFiles}/${
+          selectedImagesArray?.length || 0
+        } | ${completedFilesSize}/${totalFileSize} MB`,
+        smallIcon: 'ic_launcher',
+        ongoing: true,
+      });
+    }
+  }, [
+    completedFiles,
+    selectedImagesArray,
+    completedFilesSize,
+    totalFileSize,
+    string,
+  ]);
+
+  useEffect(() => {
+    const appStateChangeEvent = AppState.addEventListener(
+      'change',
+      appState => {
+        if (appState === 'background') {
+          if (isUploading) {
+            PushNotification.localNotification({
+              id: '1',
+              channelId: 'progress',
+              title: string.Uploading,
+              message: `(${completedFiles}/${
+                selectedImagesArray?.length || 0
+              }) | (${completedFilesSize}/${totalFileSize} MB)`,
+              smallIcon: 'ic_launcher',
+              ongoing: true,
+            });
+          }
+        }
+      },
+    );
+    return () => {
+      appStateChangeEvent.remove();
+    };
+  }, [string]);
+
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
       <SafeAreaView style={{flex: 1}}>
@@ -103,7 +153,7 @@ const UploadModal = ({
                 <Text style={styles.menuItemText}>Upload Failed</Text>
                 <TouchableOpacity style={styles.bottomButton} onPress={goBack}>
                   <Text style={styles.buttonText}>
-                    {'Clear selection and back to gallery'}
+                    {string.Clear_selection_and_back_to_the_gallery}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -113,18 +163,20 @@ const UploadModal = ({
                   style={styles.logo}
                   source={require('../assets/images/check.png')}
                 />
-                <Text style={styles.menuItemText}>Successfully Uploaded!</Text>
+                <Text style={styles.menuItemText}>
+                  {string.Successfully_uploaded}!
+                </Text>
               </View>
             ) : (
               <View>
-                <Text style={styles.menuItemText}>Uploading...</Text>
+                <Text style={styles.menuItemText}>{string.Uploading}</Text>
                 <Text style={styles.subText}>
-                  {`${estimatedTime} remaining`}
+                  {`${estimatedTime} ${string.remaining}`}
                 </Text>
                 <View style={styles.flexBox}>
                   <Text style={styles.subText}>{`(${completedFiles}/${
                     selectedImagesArray?.length || 0
-                  }) Files`}</Text>
+                  }) ${string.Files}`}</Text>
                   <Text style={styles.divider}>|</Text>
                   <Text
                     style={
@@ -141,7 +193,11 @@ const UploadModal = ({
               onPress={onClose}>
               <Text
                 style={[styles.buttonText, failed && {color: colors.White}]}>
-                {failed ? 'Try Again' : success ? 'Back' : 'Cancel'}
+                {failed
+                  ? string.Try_Again
+                  : success
+                  ? string.Back
+                  : string.Cancel}
               </Text>
             </TouchableOpacity>
           </View>

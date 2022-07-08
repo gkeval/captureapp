@@ -9,25 +9,20 @@ import {
   Pressable,
   ActivityIndicator,
 } from 'react-native';
-import Header from '@components/header';
 import styles from './styles/language.styles';
 import Screen from '@components/screen';
-import DraggableFlatList, {
-  ScaleDecorator,
-} from 'react-native-draggable-flatlist';
 import {navigate} from '../utils/navigationUtils';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {useFocusEffect} from '@react-navigation/native';
-import base64 from 'react-native-base64';
+import {AppContext} from '../context/appContextProvider';
 
 const Language = () => {
-  const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const {selectedLanguage, setSelectedLanguage, string} =
+    React.useContext(AppContext);
 
   return (
     <Screen>
       <View style={styles.container}>
         <View style={styles.topContainer}>
-          <Text style={styles.languageTitle}>Choose Language</Text>
+          <Text style={styles.languageTitle}>{string.Choose_language}</Text>
           <View style={styles.languageListContainer}>
             <Pressable
               style={styles.languageContainer}

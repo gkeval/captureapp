@@ -53,7 +53,8 @@ const Home = () => {
   const [temp, setTemp] = useState();
   const [hasStoragePermission, setHasStoragePermission] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const {setSelectedImagesArray, setBarcodeDetails} = useContext(AppContext);
+  const {setSelectedImagesArray, setBarcodeDetails, string} =
+    useContext(AppContext);
   const [endCursor, setEndCursor] = useState(null);
   // const memoizedValue = useMemo(() => renderItem, [selectedImages, images]);
 
@@ -180,11 +181,11 @@ const Home = () => {
     const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Storage access denied',
-        'Need Storage access to Display and upload Images. Please go to settings and allow',
+        string.Storage_access_denied,
+        string.Need_storage_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
         [
           {
-            text: 'Cancel',
+            text: string.Cancel,
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
@@ -243,11 +244,11 @@ const Home = () => {
     );
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Photo Library Access denied',
-        'Need Photo Library Access to display and upload Images. Please go to settings and allow',
+        string.Photolibrary_access_denied,
+        string.Need_storage_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
         [
           {
-            text: 'Cancel',
+            text: string.Cancel,
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
@@ -294,8 +295,7 @@ const Home = () => {
         style={styles.noStoragePermissionContainer}
         onPress={requestPermission}>
         <Text style={{color: 'black'}}>
-          Need {Platform.OS === 'android' ? 'Storage ' : 'Photo Library '}
-          access. Click Here to allow access
+          {string.Need_storage_photolibrary_access_Click_here_to_allow}
         </Text>
       </Pressable>
       // </Screen>
@@ -306,7 +306,7 @@ const Home = () => {
     return (
       // <Screen>
       <View style={styles.noStoragePermissionContainer}>
-        <Text style={{color: 'black'}}>0 Images found.</Text>
+        <Text style={{color: 'black'}}>{string.NO_Images_found}</Text>
       </View>
       // </Screen>
     );
@@ -377,14 +377,14 @@ const Home = () => {
                 setSelectedImages([]);
                 navigate('Upload');
               } else {
-                Alert.alert('Please Select image');
+                Alert.alert(string.Please_select_image);
               }
             } else {
-              Alert.alert('0 Companies found. Please add a company first');
+              Alert.alert(string.No_companies_found_Please_add_a_company_first);
             }
           }}>
           <Text style={styles.openText}>
-            SEND {selectedImages.length} ITEMS
+            {string.SEND} {selectedImages.length} {string.ITEMS}
           </Text>
         </TouchableOpacity>
       </View>
@@ -479,7 +479,7 @@ const Home = () => {
         images.length > 0 ? (
           <>
             <View style={styles.downloadTextContainer}>
-              <Text style={styles.downloadText}>Images</Text>
+              <Text style={styles.downloadText}>{string.Images}</Text>
             </View>
             <FlatList
               style={styles.flatListContainer}

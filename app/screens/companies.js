@@ -19,6 +19,7 @@ import {navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import base64 from 'react-native-base64';
+import {AppContext} from '../context/appContextProvider';
 
 const CompaniesList = props => {
   // const [data, setData] = useState([
@@ -34,7 +35,7 @@ const CompaniesList = props => {
   //   'Company J',
   // ]);
 
-  const {data, setData} = props;
+  const {data, setData, string} = props;
 
   const setCompaniesList = async newData => {
     try {
@@ -90,9 +91,9 @@ const CompaniesList = props => {
   const keyExtractor = item => item.suffix;
   return (
     <View style={styles.companiesListContainer}>
-      <Text style={styles.title}>Companies</Text>
+      <Text style={styles.title}>{string.Companies}</Text>
       <Text style={styles.description}>
-        You can drag and drop companies to change sequence
+        {string.You_can_drag_and_drop_to_change_sequence}
       </Text>
       <DraggableFlatList
         data={data}
@@ -110,15 +111,22 @@ const CompaniesList = props => {
   );
 };
 
-const AddCompanies = () => {
+const AddCompanies = props => {
+  const {string} = props;
+
   return (
     <View style={styles.addCompaniesContainer}>
       <View>
-        <Text style={styles.scanQRText}>Scan QR code to add a company</Text>
-        <Pressable onPress={() => navigate('QRScanner')}>
+        <Text style={styles.scanQRText}>
+          {string.Scan_QR_code_to_add_a_company}
+        </Text>
+        <Pressable
+          style={styles.redScanButton}
+          onPress={() => navigate('QRScanner')}>
+          <Text style={styles.scanButtonRedText}>{string.Scan}</Text>
           <Image
             source={require('../assets/images/red_scan_button.png')}
-            style={styles.scanQRButton}
+            style={styles.scanButton}
           />
         </Pressable>
       </View>
@@ -129,6 +137,7 @@ const AddCompanies = () => {
 const Companies = () => {
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const {string} = React.useContext(AppContext);
 
   const getCompanyList = async () => {
     try {
@@ -157,9 +166,9 @@ const Companies = () => {
   return (
     <Screen isLoading={isLoading}>
       {data.length > 0 ? (
-        <CompaniesList data={data} setData={setData} />
+        <CompaniesList data={data} setData={setData} string={string} />
       ) : (
-        <AddCompanies />
+        <AddCompanies string={string} />
       )}
     </Screen>
   );

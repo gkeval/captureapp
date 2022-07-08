@@ -13,6 +13,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   ScrollView,
+  AppState,
 } from 'react-native';
 import Header from '@components/header';
 import styles from './styles/upload.styles';
@@ -39,7 +40,8 @@ let isRunning = true;
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
-  const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
+  const {barcodeDetails, setBarcodeDetails, string} =
+    React.useContext(AppContext);
   // const [selectedCompany, setSelectedCompany] = useState({});
   const {selectedImagesArray, setSelectedImagesArray} =
     React.useContext(AppContext);
@@ -51,13 +53,15 @@ const Upload = () => {
   const [isFailed, setIsFailed] = useState(false);
   const [totalFileSizeState, setTotalFileSizeState] = useState(0);
   const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
   const isFailedRef = React.useRef(false);
 
   useEffect(() => {
     isFailedRef.current = isFailed;
-  }, []);
+  }, [isFailed]);
 
   const uploadImages = async uploadPath => {
+    setIsUploading(true);
     isRunning = true;
     let breakNeeded = false;
 
@@ -149,6 +153,7 @@ const Upload = () => {
               }),
             );
             if (selectedImagesArray.length - 1 === index) {
+              setIsUploading(false);
               setIsSuccess(true);
             }
             return true;
@@ -188,15 +193,11 @@ const Upload = () => {
                       } catch (error) {
                         // if (numOfFailes > 2) {
                         isRunning = false;
+                        setIsUploading(false);
                         setIsSuccess(false);
                         setTimeout(() => {
                           setIsFailed(true);
                         }, 500);
-                        PushNotification.localNotification({
-                          channelId: 'progress',
-                          title: 'Upload failed',
-                          message: 'Please try again',
-                        });
                         breakNeeded = true;
                         resolve('');
                         // break;
@@ -248,6 +249,7 @@ const Upload = () => {
         //   }, 500);
         // });
       }
+      setIsUploading(false);
       // });
     }
   };
@@ -272,7 +274,7 @@ const Upload = () => {
           <Text style={styles.numOfFilesText}>
             {selectedImagesArray?.length}
           </Text>
-          <Text style={styles.totalItemsText}>Total Items</Text>
+          <Text style={styles.totalItemsText}>{string.Total_Items}</Text>
         </View>
         <View style={styles.detailLine} />
         <View style={styles.detailRightContainer}>
@@ -280,7 +282,7 @@ const Upload = () => {
             <Text style={styles.numOfFilesText}>{totalFileSizeState}</Text>
             <Text style={styles.sizeTypeText}>MB</Text>
           </View>
-          <Text style={styles.totalItemsText}>Size</Text>
+          <Text style={styles.totalItemsText}>{string.Size}</Text>
         </View>
       </View>
     );
@@ -308,18 +310,34 @@ const Upload = () => {
                 ? styles.titleTextSelected
                 : styles.titleTextNotSelected
             }>
-            Scan Barcode
+            {string.Scan_barcode}
           </Text>
         </Pressable>
         <TouchableOpacity
+          style={[
+            styles.redScanButton,
+            isScanBarcodeSelected
+              ? barcodeDetails && styles.redScanAgainButton
+              : styles.greyScanButton,
+          ]}
           onPress={() => isScanBarcodeSelected && navigate('BarcodeScanner')}
           disabled={!isScanBarcodeSelected}>
+          <Text
+            style={
+              isScanBarcodeSelected
+                ? styles.scanButtonRedText
+                : styles.scanButtonGreyText
+            }>
+            {isScanBarcodeSelected
+              ? !barcodeDetails
+                ? string.Scan
+                : string.Scan_again
+              : string.Scan}
+          </Text>
           <Image
             source={
               isScanBarcodeSelected
-                ? !barcodeDetails
-                  ? require('../assets/images/red_scan_button.png')
-                  : require('../assets/images/scan_again_button.png')
+                ? require('../assets/images/red_scan_button.png')
                 : require('../assets/images/disable_scan_button.png')
             }
             style={[
@@ -333,8 +351,12 @@ const Upload = () => {
             <View style={styles.barcodeDetailsLine} />
             <View style={styles.barcodeDetails}>
               <View style={styles.barcodeDetail}>
-                <Text style={styles.barcodeDetailTextTitle}>Company :</Text>
-                <Text style={styles.barcodeDetailTextTitle}>Code :</Text>
+                <Text style={styles.barcodeDetailTextTitle}>
+                  {string.Company} :
+                </Text>
+                <Text style={styles.barcodeDetailTextTitle}>
+                  {string.Code} :
+                </Text>
               </View>
               <View style={styles.barcodeDetailRight}>
                 <Text style={styles.barcodeDetailTextDescription}>
@@ -418,7 +440,7 @@ const Upload = () => {
           // }
         } else {
           Snackbar.show({
-            text: 'Invalid Barcode',
+            text: string.Invalid_barcode,
             duration: Snackbar.LENGTH_SHORT,
           });
           // barcodeTextInputNonState.current = finalText.slice(0, -1);
@@ -443,7 +465,7 @@ const Upload = () => {
             setBarcodeTextInput(finalText);
           } else {
             Snackbar.show({
-              text: 'Invalid Barcode',
+              text: string.Invalid_barcode,
               duration: Snackbar.LENGTH_SHORT,
             });
             // barcodeTextInputNonState.current = finalText.slice(0, -1);
@@ -466,7 +488,7 @@ const Upload = () => {
         setBarcodeTextInput(finalText);
       } else {
         Snackbar.show({
-          text: 'Invalid Barcode',
+          text: string.Invalid_barcode,
           duration: Snackbar.LENGTH_SHORT,
         });
       }
@@ -491,7 +513,7 @@ const Upload = () => {
                 ? styles.titleTextSelected
                 : styles.titleTextNotSelected
             }>
-            Enter Code Manually
+            {string.Enter_code_Manually}
           </Text>
         </Pressable>
         <View
@@ -521,8 +543,8 @@ const Upload = () => {
             <View style={styles.barcodeTextDetailsLine} />
             <Text style={styles.selectCompanyText}>
               {companyList.length > 0
-                ? 'Select Company :'
-                : 'Please Insert Company first'}
+                ? string.Select_company
+                : string.Please_create_company_first}
             </Text>
             <View style={styles.companyListContainer}>
               {companyList?.map((company, index) => {
@@ -710,7 +732,7 @@ const Upload = () => {
 
                 uploadImages(barcodePath());
               } else {
-                Alert.alert('Please scan barcode');
+                Alert.alert(string.Please_scan_barcode);
               }
             } else {
               if (barcodeTextInputNonState.current) {
@@ -727,17 +749,17 @@ const Upload = () => {
                   ) {
                     uploadImages(uploadPaths());
                   } else {
-                    Alert.alert('Please enter valid barcode');
+                    Alert.alert(string.Please_enter_valid_barcode);
                   }
                 } else {
-                  Alert.alert('Please select company');
+                  Alert.alert(string.Please_select_company);
                 }
               } else {
-                Alert.alert('Please enter barcode');
+                Alert.alert(string.Please_enter_barcode);
               }
             }
           }}>
-          <Text style={styles.openText}>UPLOAD</Text>
+          <Text style={styles.openText}>{string.UPLOAD}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -776,6 +798,32 @@ const Upload = () => {
       </>
     );
   };
+
+  useEffect(() => {
+    if (AppState.currentState === 'background') {
+      if (isFailed && !isSuccess) {
+        PushNotification.localNotification({
+          id: '1',
+          channelId: 'progress',
+          title: string.Upload_Failed,
+          message: string.Try_Again,
+          smallIcon: 'ic_launcher',
+        });
+      }
+    }
+    if (AppState.currentState === 'background') {
+      if (!isFailed && isSuccess) {
+        PushNotification.localNotification({
+          id: '1',
+          channelId: 'progress',
+          title: string.Successfully_uploaded,
+          // message: 'Uploaded successfully',
+          smallIcon: 'ic_launcher',
+        });
+      }
+    }
+  }, [isFailed, isSuccess, string]);
+
   const OnCloseHandler = () => {
     if (isSuccess) return goBack();
     if (isFailed && !isSuccess) {
@@ -809,6 +857,7 @@ const Upload = () => {
         failed={isFailed}
         onClose={OnCloseHandler}
         selectedImagesArray={selectedImagesArray}
+        isUploading={isUploading}
       />
       <View style={styles.topComponent} />
       <DetailContainer />

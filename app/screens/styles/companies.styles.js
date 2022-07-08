@@ -94,6 +94,31 @@ const styles = StyleSheet.create({
   disabledButton: {
     opacity: 0.9,
   },
+  redScanButton: {
+    marginTop: 12,
+    // marginLeft: 40,
+    backgroundColor: Colors.ButtonRed,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
+    width: 120,
+    flexDirection: 'row',
+  },
+  scanButtonRedText: {
+    ...FONT_SIZES.h6,
+    color: Colors.White,
+    fontWeight: 'bold',
+  },
+  scanButton: {
+    // backgroundColor: 'red',
+    // marginTop: 12,
+    marginLeft: 12,
+    height: 24,
+    width: 24,
+    // width: 120,
+    resizeMode: 'contain',
+  },
 });
 
 export default styles;

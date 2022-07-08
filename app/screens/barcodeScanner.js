@@ -32,7 +32,8 @@ import base64 from 'react-native-base64';
 
 const BarcodeScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
-  const {barcodeDetails, setBarcodeDetails} = React.useContext(AppContext);
+  const {barcodeDetails, setBarcodeDetails, string} =
+    React.useContext(AppContext);
 
   const onSuccess = async e => {
     const {data} = e;
@@ -53,7 +54,7 @@ const BarcodeScanner = () => {
         console.log(beforePipeData, afterPipeData);
         if (!beforePipeData || !afterPipeData) {
           Snackbar.show({
-            text: 'Invalid barcode',
+            text: string.Invalid_barcode,
             duration: Snackbar.LENGTH_SHORT,
           });
           return null;
@@ -131,14 +132,14 @@ const BarcodeScanner = () => {
               } else {
                 setBarcodeDetails();
                 Snackbar.show({
-                  text: 'Invalid barcode',
+                  text: string.Invalid_barcode,
                   duration: Snackbar.LENGTH_LONG,
                 });
               }
             } else {
               setBarcodeDetails();
               Snackbar.show({
-                text: 'Invalid barcode',
+                text: string.Invalid_barcode,
                 duration: Snackbar.LENGTH_LONG,
               });
               // Alert.alert('Invalid Code');
@@ -151,14 +152,14 @@ const BarcodeScanner = () => {
           //   Alert.alert(JSON.stringify(barcodeData));
         } else {
           Alert.alert(
-            'Invalid barcode',
-            'This barcode does not belong to your organisation. Try again or enter the document or dossier code manually.',
+            string.Invalid_barcode,
+            string.This_barcode_does_not_belong_to_your_organisation_Try_again_or_enter_the_document_or_dossier_code_manually,
           );
         }
       } else {
         setBarcodeDetails();
         Snackbar.show({
-          text: '0 companies found. Please add a company first',
+          text: string.No_companies_found_Please_add_a_company_first,
           duration: Snackbar.LENGTH_LONG,
         });
         // Alert.alert('No companies found', 'Please add a company first');
@@ -204,11 +205,11 @@ const BarcodeScanner = () => {
     const status = await check(PERMISSIONS.ANDROID.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Need Camera Permission',
-        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        string.Camera_access_denied,
+        string.Need_camera_access_to_scan_QR_code_Please_go_to_settings_and_allow_access,
         [
           {
-            text: 'Cancel',
+            text: string.Cancel,
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
@@ -251,11 +252,11 @@ const BarcodeScanner = () => {
     const status = await check(PERMISSIONS.IOS.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Camera Access',
-        'Need Camera Permission to scan QR code. Please go to settings and enable Camera Permission',
+        string.Camera_access_denied,
+        string.Need_camera_access_to_scan_QR_code_Please_go_to_settings_and_allow_access,
         [
           {
-            text: 'Cancel',
+            text: string.Cancel,
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
@@ -302,7 +303,7 @@ const BarcodeScanner = () => {
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>
-            Need Camera access. Click Here to allow access
+            {string.Need_camera_access_Click_Here_to_allow}
           </Text>
         </Pressable>
       </Screen>

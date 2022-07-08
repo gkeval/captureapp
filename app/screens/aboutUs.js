@@ -19,12 +19,14 @@ import {navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import base64 from 'react-native-base64';
+import {AppContext} from '../context/appContextProvider';
 
 const AboutUs = () => {
+  const {string} = React.useContext(AppContext);
   return (
     <Screen>
       <View style={styles.container}>
-        <Text style={styles.title}>About Us</Text>
+        <Text style={styles.title}>{string.AboutUs}</Text>
         <Text style={styles.description}>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
           eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
@@ -34,7 +36,7 @@ const AboutUs = () => {
           pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
           culpa qui officia deserunt mollit anim id est laborum.
         </Text>
-        <Text style={styles.version}>Version 1.0</Text>
+        <Text style={styles.version}>{string.Version} 1.0</Text>
       </View>
     </Screen>
   );

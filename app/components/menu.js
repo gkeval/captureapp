@@ -8,11 +8,13 @@ import {
   Text,
   SafeAreaView,
 } from 'react-native';
+import {AppContext} from '../context/appContextProvider';
 import {navigate, navigateAndSimpleReset} from '../utils/navigationUtils';
 import styles from './styles/menu.styles';
 
 const Menu = props => {
   const {visible, hideMenu, isLogoPressable = true} = props;
+  const {string} = React.useContext(AppContext);
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
       <SafeAreaView style={{flex: 1}}>
@@ -28,7 +30,7 @@ const Menu = props => {
                 style={styles.menuItemIcon}
                 source={require('../assets/images/home.png')}
               />
-              <Text style={styles.menuItemText}>Home</Text>
+              <Text style={styles.menuItemText}>{string.Home}</Text>
             </Pressable>
             <Pressable
               style={styles.menuItem}
@@ -40,7 +42,7 @@ const Menu = props => {
                 style={styles.menuItemIcon}
                 source={require('../assets/images/Language.png')}
               />
-              <Text style={styles.menuItemText}>Language</Text>
+              <Text style={styles.menuItemText}>{string.Language}</Text>
             </Pressable>
             <Pressable
               style={styles.menuItem}
@@ -52,7 +54,7 @@ const Menu = props => {
                 style={styles.menuItemIcon}
                 source={require('../assets/images/company.png')}
               />
-              <Text style={styles.menuItemText}>Companies</Text>
+              <Text style={styles.menuItemText}>{string.Companies}</Text>
             </Pressable>
             <Pressable
               style={styles.menuItem}
@@ -64,7 +66,7 @@ const Menu = props => {
                 style={styles.menuItemIcon}
                 source={require('../assets/images/white_about.png')}
               />
-              <Text style={styles.menuItemText}>About</Text>
+              <Text style={styles.menuItemText}>{string.About}</Text>
             </Pressable>
           </View>
         </Pressable>

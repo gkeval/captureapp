@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
     elevationOffset: {width: -2, height: 8},
   },
   detailLeftContainer: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -53,6 +54,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.Black,
   },
   detailRightContainer: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -102,16 +104,45 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.Grey,
   },
-  scanButton: {
+  redScanButton: {
     marginTop: 12,
     marginLeft: 40,
-    height: 40,
+    backgroundColor: Colors.ButtonRed,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
     width: 120,
+    flexDirection: 'row',
+  },
+  redScanAgainButton: {
+    width: 140,
+  },
+  scanButtonRedText: {
+    ...FONT_SIZES.h6,
+    color: Colors.White,
+    fontWeight: 'bold',
+  },
+  scanButtonGreyText: {
+    ...FONT_SIZES.h6,
+    color: Colors.Grey,
+    fontWeight: 'bold',
+  },
+  scanButton: {
+    // backgroundColor: 'red',
+    // marginTop: 12,
+    marginLeft: 12,
+    height: 24,
+    width: 24,
+    // width: 120,
     resizeMode: 'contain',
   },
+  greyScanButton: {
+    backgroundColor: Colors.GreyMedium,
+  },
   scanAgainButton: {
-    height: 40,
-    width: 140,
+    // height: 40,
+    // width: 140,
   },
   barcodeTextInputContainer: {
     marginTop: 12,

@@ -28,9 +28,11 @@ import {
 import {goBack} from '../utils/navigationUtils';
 import colors from '../theme/colors';
 import base64 from 'react-native-base64';
+import {AppContext} from '../context/appContextProvider';
 
 const QRScanner = () => {
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
+  const {string} = React.useContext(AppContext);
 
   const onSuccess = async e => {
     const {data} = e;
@@ -47,7 +49,7 @@ const QRScanner = () => {
 
     if (companyObject.startIdentifier !== 'PPCaptureApp') {
       Snackbar.show({
-        text: 'Invalid QR Code',
+        text: string.Invalid_QR_Code,
         duration: Snackbar.LENGTH_SHORT,
       });
       return null;
@@ -72,13 +74,13 @@ const QRScanner = () => {
             goBack();
           } else {
             Snackbar.show({
-              text: 'Max 10 Companies can be added',
+              text: string.Max_10_companies_can_be_added,
               duration: Snackbar.LENGTH_SHORT,
             });
           }
         } else {
           Snackbar.show({
-            text: 'Company already exists',
+            text: string.Company_already_exists,
             duration: Snackbar.LENGTH_SHORT,
           });
         }
@@ -126,11 +128,11 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.ANDROID.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Camera access denied',
-        'Need camera access to scan QR code. Please go to settings and allow access',
+        string.Camera_access_denied,
+        string.Need_camera_access_to_scan_QR_code_Please_go_to_settings_and_allow_access,
         [
           {
-            text: 'Cancel',
+            text: string.Cancel,
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
@@ -173,11 +175,11 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.IOS.CAMERA);
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Camera access denied',
-        'Need camera access to scan QR code. Please go to settings and allow access',
+        string.Camera_access_denied,
+        string.Need_camera_access_to_scan_QR_code_Please_go_to_settings_and_allow_access,
         [
           {
-            text: 'Cancel',
+            text: string.Cancel,
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
@@ -224,7 +226,7 @@ const QRScanner = () => {
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>
-            Need Camera access. Click Here to allow
+            {string.Need_camera_access_Click_Here_to_allow}
           </Text>
         </Pressable>
       </Screen>

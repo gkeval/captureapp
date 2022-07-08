@@ -7,5 +7,6 @@ const colors = {
   text: '#000000',
   White: '#FFFFFF',
   Black: '#000000',
+  ButtonRed: '#A12B2B',
 };
 export default colors;
