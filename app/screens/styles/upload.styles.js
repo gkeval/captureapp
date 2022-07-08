@@ -105,23 +105,32 @@ const styles = StyleSheet.create({
     color: Colors.Grey,
   },
   redScanButton: {
-    marginTop: 12,
-    marginLeft: 40,
-    backgroundColor: Colors.ButtonRed,
-    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    height: 38,
-    width: 120,
+    // height: 38,
+    width: 130,
     flexDirection: 'row',
+    marginTop: 12,
+    marginLeft: 40,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    backgroundColor: Colors.ButtonRed,
+    borderRadius: 12,
   },
   redScanAgainButton: {
     width: 140,
+  },
+  redScanAgainButtonNl: {
+    width: 170,
+  },
+  redScanAgainButtonFR: {
+    width: 200,
   },
   scanButtonRedText: {
     ...FONT_SIZES.h6,
     color: Colors.White,
     fontWeight: 'bold',
+    textAlign: 'center',
   },
   scanButtonGreyText: {
     ...FONT_SIZES.h6,

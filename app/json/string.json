@@ -42,8 +42,9 @@
     "Please_enter_barcode": "Please enter barcode",
     "Choose_language": "Choose language",
     "CONTINUE": "CONTINUE",
+    "Continue": "Continue",
     "AboutUs": "About Us",
-    "Version": "Version 1.0",
+    "Version": "Version",
     "Scan_QR_code_to_add_a_company": "Scan QR code to add a company",
     "Scan": "Scan",
     "Scan_again": "Scan again",
@@ -63,7 +64,7 @@
     "OK": "OK",
     "Home": "Home"
   },
-  "dl": {
+  "nl": {
     "Images": "Afbeeldingen",
     "SEND": "VERZEND",
     "ITEMS": "ITEMS",
@@ -106,6 +107,7 @@
     "Please_enter_barcode": "Voer de barcode in",
     "Choose_language": "Kies een taal",
     "CONTINUE": "DOORGAAN",
+    "Continue": "Doorgaan",
     "AboutUs": "Over ons",
     "Version": "Versie",
     "Scan_QR_code_to_add_a_company": "Scan de QR-code om een ​​bedrijf toe te voegen",
@@ -170,6 +172,7 @@
     "Please_enter_barcode": "Veuillez saisir le code-barre",
     "Choose_language": "Choisissez la langue",
     "CONTINUE": "CONTINUEZ",
+    "Continue": "Doorgaan",
     "AboutUs": "À propos de nous",
     "Version": "Version",
     "Scan_QR_code_to_add_a_company": "Scannez le code QR pour ajouter une entreprise",

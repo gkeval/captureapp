@@ -11,12 +11,25 @@ import {
 } from 'react-native';
 import styles from './styles/language.styles';
 import Screen from '@components/screen';
-import {navigate} from '../utils/navigationUtils';
+import {navigate, navigateAndSimpleReset} from '../utils/navigationUtils';
 import {AppContext} from '../context/appContextProvider';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Language = () => {
   const {selectedLanguage, setSelectedLanguage, string} =
     React.useContext(AppContext);
+
+  const BottomComp = () => {
+    return (
+      <View style={styles.bottom}>
+        <TouchableOpacity
+          style={styles.bottomButton}
+          onPress={() => navigateAndSimpleReset('Home')}>
+          <Text style={styles.openText}>{string.CONTINUE}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
 
   return (
     <Screen>
@@ -26,8 +39,9 @@ const Language = () => {
           <View style={styles.languageListContainer}>
             <Pressable
               style={styles.languageContainer}
-              onPress={() => {
-                setSelectedLanguage('dl');
+              onPress={async () => {
+                setSelectedLanguage('nl');
+                await AsyncStorage.setItem('language', 'nl');
               }}>
               <View style={styles.language}>
                 <Image
@@ -37,15 +51,16 @@ const Language = () => {
                 <Text style={styles.languageText}>Dutch</Text>
               </View>
               <View style={styles.radioButtonOuter}>
-                {selectedLanguage === 'dl' && (
+                {selectedLanguage === 'nl' && (
                   <View style={styles.radioButtonInner} />
                 )}
               </View>
             </Pressable>
             <Pressable
               style={styles.languageContainer}
-              onPress={() => {
+              onPress={async () => {
                 setSelectedLanguage('en');
+                await AsyncStorage.setItem('language', 'nl');
               }}>
               <View style={styles.language}>
                 <Image
@@ -62,8 +77,9 @@ const Language = () => {
             </Pressable>
             <Pressable
               style={styles.languageContainer}
-              onPress={() => {
+              onPress={async () => {
                 setSelectedLanguage('fr');
+                await AsyncStorage.setItem('language', 'fr');
               }}>
               <View style={styles.language}>
                 <Image
@@ -81,6 +97,7 @@ const Language = () => {
           </View>
         </View>
       </View>
+      <BottomComp />
     </Screen>
   );
 };

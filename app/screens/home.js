@@ -189,7 +189,7 @@ const Home = () => {
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
-          {text: 'OK', onPress: () => openSettings()},
+          {text: string.CONTINUE, onPress: () => openSettings()},
         ],
       );
       setHasStoragePermission(false);
@@ -252,7 +252,7 @@ const Home = () => {
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
-          {text: 'OK', onPress: () => openSettings()},
+          {text: string.CONTINUE, onPress: () => openSettings()},
         ],
       );
       setHasStoragePermission(false);
@@ -295,7 +295,9 @@ const Home = () => {
         style={styles.noStoragePermissionContainer}
         onPress={requestPermission}>
         <Text style={{color: 'black'}}>
-          {string.Need_storage_photolibrary_access_Click_here_to_allow}
+          {Platform.OS === 'android'
+            ? string.Need_storage_permission_to_display_and_upload_Images_Click_here_to_allow
+            : string.Need_photo_library_access_to_display_and_upload_Images_Click_here_to_allow}
         </Text>
       </Pressable>
       // </Screen>

@@ -150,7 +150,7 @@ const UploadModal = ({
                   style={[styles.logo, {tintColor: 'red'}]}
                   source={require('../assets/images/failed.png')}
                 />
-                <Text style={styles.menuItemText}>Upload Failed</Text>
+                <Text style={styles.menuItemText}>{string.Upload_Failed}</Text>
                 <TouchableOpacity style={styles.bottomButton} onPress={goBack}>
                   <Text style={styles.buttonText}>
                     {string.Clear_selection_and_back_to_the_gallery}

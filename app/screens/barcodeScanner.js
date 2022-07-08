@@ -213,7 +213,7 @@ const BarcodeScanner = () => {
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
-          {text: 'OK', onPress: () => openSettings()},
+          {text: string.CONTINUE, onPress: () => openSettings()},
         ],
       );
       setHasCameraPermission(false);
@@ -260,7 +260,7 @@ const BarcodeScanner = () => {
             onPress: () => console.log('Cancel Pressed'),
             style: 'cancel',
           },
-          {text: 'OK', onPress: () => openSettings()},
+          {text: string.CONTINUE, onPress: () => openSettings()},
         ],
       );
       setHasCameraPermission(false);

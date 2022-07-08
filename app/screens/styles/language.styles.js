@@ -52,6 +52,23 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: Colors.Black,
   },
+  bottom: {
+    // padding: 24,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+  },
+  openText: {
+    fontWeight: 'bold',
+    fontSize: 16,
+    color: '#fff',
+    paddingVertical: 12,
+  },
+  bottomButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.Primary,
+    borderRadius: 12,
+  },
 });
 
 export default styles;

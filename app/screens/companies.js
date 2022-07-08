@@ -82,7 +82,7 @@ const CompaniesList = props => {
           ]}
           disabled={data?.length >= 10 ? true : false}
           onPress={() => navigate('QRScanner')}>
-          <Text style={styles.openText}>ADD COMPANY</Text>
+          <Text style={styles.openText}>{string.ADD_COMPANY}</Text>
         </TouchableOpacity>
       </View>
     );

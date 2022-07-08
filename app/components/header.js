@@ -34,20 +34,20 @@ const Header = ({isRadius = true, isLogoPressable = true}) => {
             />
           </Pressable>
         </View>
-        <View style={styles.menuIconContainer}>
-          <Pressable onPress={showMenu}>
-            <Image
-              style={styles.menu}
-              source={
-                visible
-                  ? require('../assets/images/cross_icon.png')
-                  : require('../assets/images/menu.png')
-              }
-              // width={400}
-              // height={80}
-            />
-          </Pressable>
-        </View>
+        <Pressable style={styles.menuIconContainer} onPress={showMenu}>
+          {/* <Pressable onPress={showMenu}> */}
+          <Image
+            style={styles.menu}
+            source={
+              visible
+                ? require('../assets/images/cross_icon.png')
+                : require('../assets/images/menu.png')
+            }
+            // width={400}
+            // height={80}
+          />
+          {/* </Pressable> */}
+        </Pressable>
       </View>
     </>
   );

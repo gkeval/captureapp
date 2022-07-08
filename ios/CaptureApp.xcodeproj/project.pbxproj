@@ -14,6 +14,9 @@
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		7699B88040F8A987B510C191 /* libPods-CaptureApp-CaptureAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 19F6CBCC0A4E27FBF8BF4A61 /* libPods-CaptureApp-CaptureAppTests.a */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		84E67F512877FAA900324210 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 84E67F532877FAA900324210 /* InfoPlist.strings */; };
+		84E67F562877FD8300324210 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 84E67F582877FD8300324210 /* InfoPlist.strings */; };
+		84E67F5B2877FE2200324210 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 84E67F5D2877FE2200324210 /* InfoPlist.strings */; };
 		BF07841E0B0443118F62DBB0 /* Gotham-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = A7CDFB0E551747548A47BA37 /* Gotham-Medium.otf */; };
 /* End PBXBuildFile section */
 
@@ -43,6 +46,9 @@
 		5B7EB9410499542E8C5724F5 /* Pods-CaptureApp-CaptureAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CaptureApp-CaptureAppTests.debug.xcconfig"; path = "Target Support Files/Pods-CaptureApp-CaptureAppTests/Pods-CaptureApp-CaptureAppTests.debug.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-CaptureApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-CaptureApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = CaptureApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		84E67F522877FAA900324210 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		84E67F572877FD8300324210 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		84E67F5C2877FE2200324210 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		89C6BE57DB24E9ADA2F236DE /* Pods-CaptureApp-CaptureAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CaptureApp-CaptureAppTests.release.xcconfig"; path = "Target Support Files/Pods-CaptureApp-CaptureAppTests/Pods-CaptureApp-CaptureAppTests.release.xcconfig"; sourceTree = "<group>"; };
 		A7CDFB0E551747548A47BA37 /* Gotham-Medium.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Gotham-Medium.otf"; path = "../app/assets/fonts/Gotham-Medium.otf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
@@ -88,12 +94,15 @@
 		13B07FAE1A68108700A75B9A /* CaptureApp */ = {
 			isa = PBXGroup;
 			children = (
+				84E67F532877FAA900324210 /* InfoPlist.strings */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
+				84E67F582877FD8300324210 /* InfoPlist.strings */,
+				84E67F5D2877FE2200324210 /* InfoPlist.strings */,
 			);
 			name = CaptureApp;
 			sourceTree = "<group>";
@@ -228,6 +237,8 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				nl,
+				fr,
 				Base,
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
@@ -254,8 +265,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
+				84E67F512877FAA900324210 /* InfoPlist.strings in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				BF07841E0B0443118F62DBB0 /* Gotham-Medium.otf in Resources */,
+				84E67F562877FD8300324210 /* InfoPlist.strings in Resources */,
+				84E67F5B2877FE2200324210 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -436,6 +450,36 @@
 			targetProxy = 00E356F41AD99517003FC87E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		84E67F532877FAA900324210 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				84E67F522877FAA900324210 /* nl */,
+			);
+			name = InfoPlist.strings;
+			path = CaptureApp;
+			sourceTree = "<group>";
+		};
+		84E67F582877FD8300324210 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				84E67F572877FD8300324210 /* fr */,
+			);
+			name = InfoPlist.strings;
+			path = CaptureApp;
+			sourceTree = "<group>";
+		};
+		84E67F5D2877FE2200324210 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				84E67F5C2877FE2200324210 /* en */,
+			);
+			name = InfoPlist.strings;
+			path = CaptureApp;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {

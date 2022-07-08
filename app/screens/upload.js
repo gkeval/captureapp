@@ -40,7 +40,7 @@ let isRunning = true;
 
 const Upload = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
-  const {barcodeDetails, setBarcodeDetails, string} =
+  const {barcodeDetails, setBarcodeDetails, string, selectedLanguage} =
     React.useContext(AppContext);
   // const [selectedCompany, setSelectedCompany] = useState({});
   const {selectedImagesArray, setSelectedImagesArray} =
@@ -113,10 +113,10 @@ const Upload = () => {
       // );
 
       if (!element.isUploaded) {
-        const fileNameOriginal = element.node.image.filename
-          .replace('.jpg', '')
-          .replace('.jpeg', '')
-          .replace('.mp4', '');
+        const fileNameOriginal = element.node.image.filename;
+        // .replace('.jpg', '')
+        // .replace('.jpeg', '')
+        // .replace('.mp4', '');
         const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
         const file = {
           // `uri` can also be a file system path (i.e. file://)
@@ -293,6 +293,13 @@ const Upload = () => {
     isScanBarcodeSelected,
     setIsScanBarcodeSelected,
   }) => {
+    const isDlOrFr =
+      selectedLanguage === 'nl' || selectedLanguage === 'fr' ? true : false;
+    console.log(
+      '🚀 ~ file: upload.js ~ line 297 ~ Upload ~ isDlOrFr',
+      isDlOrFr,
+      selectedLanguage,
+    );
     return (
       <View style={styles.scanBarcodeContainer}>
         <Pressable
@@ -313,39 +320,47 @@ const Upload = () => {
             {string.Scan_barcode}
           </Text>
         </Pressable>
-        <TouchableOpacity
-          style={[
-            styles.redScanButton,
-            isScanBarcodeSelected
-              ? barcodeDetails && styles.redScanAgainButton
-              : styles.greyScanButton,
-          ]}
-          onPress={() => isScanBarcodeSelected && navigate('BarcodeScanner')}
-          disabled={!isScanBarcodeSelected}>
-          <Text
-            style={
-              isScanBarcodeSelected
-                ? styles.scanButtonRedText
-                : styles.scanButtonGreyText
-            }>
-            {isScanBarcodeSelected
-              ? !barcodeDetails
-                ? string.Scan
-                : string.Scan_again
-              : string.Scan}
-          </Text>
-          <Image
-            source={
-              isScanBarcodeSelected
-                ? require('../assets/images/red_scan_button.png')
-                : require('../assets/images/disable_scan_button.png')
-            }
+        <View style={{width: '100%'}}>
+          <TouchableOpacity
             style={[
-              styles.scanButton,
-              barcodeDetails && styles.scanAgainButton,
+              styles.redScanButton,
+              isScanBarcodeSelected
+                ? barcodeDetails && styles.redScanAgainButton
+                : styles.greyScanButton,
+              barcodeDetails &&
+                selectedLanguage === 'nl' &&
+                styles.redScanAgainButtonNl,
+              barcodeDetails &&
+                selectedLanguage === 'fr' &&
+                styles.redScanAgainButtonFR,
             ]}
-          />
-        </TouchableOpacity>
+            onPress={() => isScanBarcodeSelected && navigate('BarcodeScanner')}
+            disabled={!isScanBarcodeSelected}>
+            <Text
+              style={
+                isScanBarcodeSelected
+                  ? styles.scanButtonRedText
+                  : styles.scanButtonGreyText
+              }>
+              {isScanBarcodeSelected
+                ? !barcodeDetails
+                  ? string.Scan
+                  : string.Scan_again
+                : string.Scan}
+            </Text>
+            <Image
+              source={
+                isScanBarcodeSelected
+                  ? require('../assets/images/red_scan_button.png')
+                  : require('../assets/images/disable_scan_button.png')
+              }
+              style={[
+                styles.scanButton,
+                barcodeDetails && styles.scanAgainButton,
+              ]}
+            />
+          </TouchableOpacity>
+        </View>
         {isScanBarcodeSelected && barcodeDetails && (
           <View style={styles.barcodeDetailsContainer}>
             <View style={styles.barcodeDetailsLine} />
