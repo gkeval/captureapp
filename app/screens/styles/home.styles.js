@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
     // marginTop: 32,
     alignItems: 'center',
     justifyContent: 'center',
+    textAlign: 'center',
   },
 });
 

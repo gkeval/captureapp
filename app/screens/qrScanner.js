@@ -223,6 +223,7 @@ const QRScanner = () => {
             // marginTop: 32,
             alignItems: 'center',
             justifyContent: 'center',
+            textAlign: 'center',
           }}
           onPress={requestPermission}>
           <Text style={{color: 'black'}}>

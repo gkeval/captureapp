@@ -60,7 +60,7 @@ const Language = () => {
               style={styles.languageContainer}
               onPress={async () => {
                 setSelectedLanguage('en');
-                await AsyncStorage.setItem('language', 'nl');
+                await AsyncStorage.setItem('language', 'en');
               }}>
               <View style={styles.language}>
                 <Image

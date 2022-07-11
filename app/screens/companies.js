@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Pressable,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Header from '@components/header';
 import styles from './styles/companies.styles';
@@ -80,8 +81,14 @@ const CompaniesList = props => {
             styles.bottomButton,
             data?.length >= 10 && styles.disabledButton,
           ]}
-          disabled={data?.length >= 10 ? true : false}
-          onPress={() => navigate('QRScanner')}>
+          // disabled={data?.length >= 10 ? true : false}
+          onPress={() => {
+            if (data?.length < 10) {
+              navigate('QRScanner');
+            } else {
+              Alert.alert(string.Max_10_companies_can_be_added);
+            }
+          }}>
           <Text style={styles.openText}>{string.ADD_COMPANY}</Text>
         </TouchableOpacity>
       </View>
