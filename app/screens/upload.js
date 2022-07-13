@@ -39,6 +39,7 @@ import PushNotification from 'react-native-push-notification';
 import RNBackgroundUpload from 'react-native-background-upload';
 import {S3Policy} from '../sdk/RNS3/src/S3Policy';
 import RNFetchBlob from 'rn-fetch-blob';
+import BackgroundTimer from 'react-native-background-timer';
 
 let isRunning = true;
 let isTaskRunnning = 0;
@@ -61,6 +62,7 @@ const UploadScreen = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [networkSpeed, setNetworkSpeed] = useState(0);
   const isFailedRef = React.useRef(false);
+  const isUploadingRef = React.useRef(false);
 
   useEffect(() => {
     isFailedRef.current = isFailed;
@@ -85,14 +87,54 @@ const UploadScreen = () => {
     );
   }, [networkSpeed]);
 
+  // useEffect(() => {
+  //   console.log(
+  //     '🚀 ~ file: upload.js ~ line 92 ~ BackgroundTimer.runBackgroundTimer ~ isUploading',
+  //     isUploadingRef.current,
+  //   );
+  //   BackgroundTimer.runBackgroundTimer(() => {
+  //     // if (isUploadingRef.current) {
+  //     let selectedImagesArrayLocal = null;
+  //     setSelectedImagesArray(array => {
+  //       selectedImagesArrayLocal = array;
+  //       return array;
+  //     });
+  //     let completedFiles = 0;
+  //     let completedFilesSize = 0;
+  //     let totalFileSize = 0;
+  //     selectedImagesArrayLocal.forEach(item => {
+  //       totalFileSize = totalFileSize + item.node.image.fileSize;
+  //       if (item.isUploaded) {
+  //         completedFilesSize = completedFilesSize + item.node.image.fileSize;
+  //         completedFiles++;
+  //       }
+  //     });
+  //     AppState.currentState === 'background' &&
+  //       PushNotification.localNotification({
+  //         id: '1',
+  //         channelId: 'progress',
+  //         title: string.Uploading,
+  //         message: `${completedFiles}/${
+  //           selectedImagesArrayLocal?.length || 0
+  //         } | ${completedFilesSize}/${totalFileSize} MB`,
+  //         smallIcon: 'ic_launcher',
+  //         ongoing: true,
+  //       });
+  //     // }
+  //   }, 7000);
+  //   return () => {
+  //     BackgroundTimer.stopBackgroundTimer();
+  //   };
+  // }, [isUploadingRef, string]);
+
   const uploadImages = async uploadPath => {
+    isUploadingRef.current = true;
     setIsUploading(true);
     setNetworkSpeed({
       metric: 'KBps',
       speed: 1000,
       timeInSec: parseInt(totalFileSizeState * 2),
     });
-    setIsUploading(true);
     console.log(
       '🚀 ~ file: upload.js ~ line 339 ~ UploadScreen ~ parseInt(parseInt(totalFileSizeState) / 1000)',
       parseInt(totalFileSizeState),
@@ -132,7 +174,7 @@ const UploadScreen = () => {
         : (optionalCharacter = '');
     }
 
-    async function uploadFile(element) {
+    const uploadFile = async element => {
       const fileNameOriginal = element.node.image.filename;
       const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
 
@@ -169,7 +211,7 @@ const UploadScreen = () => {
       setSelectedImagesArray(selectedImagesArray =>
         selectedImagesArray.map(item => {
           if (item.node.image.uri === element.node.image.uri) {
-            return {...item, uploadId: uploadId};
+            return {...item, uploadId: uploadId.toString()};
           }
           return item;
         }),
@@ -177,7 +219,7 @@ const UploadScreen = () => {
       return new Promise((resolve, reject) => {
         resolve(uploadId);
       });
-    }
+    };
 
     const listenForUploads = async uploadId => {
       let prevTime = Date.now();
@@ -214,27 +256,27 @@ const UploadScreen = () => {
               selectedImagesArrayLocal = array;
               return array;
             });
-            let completedFiles = 0;
-            let completedFilesSize = 0;
-            let totalFileSize = 0;
-            selectedImagesArrayLocal.forEach(item => {
-              totalFileSize = totalFileSize + item.node.image.fileSize;
-              if (item.isUploaded) {
-                completedFilesSize =
-                  completedFilesSize + item.node.image.fileSize;
-                completedFiles++;
-              }
-            });
-            PushNotification.localNotification({
-              id: '1',
-              channelId: 'progress',
-              title: string.Uploading,
-              message: `${completedFiles}/${
-                selectedImagesArrayLocal?.length || 0
-              } | ${completedFilesSize}/${totalFileSize} MB`,
-              smallIcon: 'ic_launcher',
-              ongoing: true,
-            });
+            // let completedFiles = 0;
+            // let completedFilesSize = 0;
+            // let totalFileSize = 0;
+            // selectedImagesArrayLocal.forEach(item => {
+            //   totalFileSize = totalFileSize + item.node.image.fileSize;
+            //   if (item.isUploaded) {
+            //     completedFilesSize =
+            //       completedFilesSize + item.node.image.fileSize;
+            //     completedFiles++;
+            //   }
+            // });
+            // PushNotification.localNotification({
+            //   id: '1',
+            //   channelId: 'progress',
+            //   title: string.Uploading,
+            //   message: `${completedFiles}/${
+            //     selectedImagesArrayLocal?.length || 0
+            //   } | ${completedFilesSize}/${totalFileSize} MB`,
+            //   smallIcon: 'ic_launcher',
+            //   ongoing: true,
+            // });
             if (response?.responseCode === 201) {
               const currentTime = Date.now();
               const diff = parseInt(
@@ -319,6 +361,7 @@ const UploadScreen = () => {
 
     async function uploadManyFilesThenPOST(files) {
       try {
+        setIsUploading(true);
         const uploadIds = await Promise.all(
           files.map(item => {
             if (!item.isUploaded) {
@@ -372,13 +415,18 @@ const UploadScreen = () => {
           return false;
         }
       } catch (error) {
+        let selectedImagesArrayLocal = null;
+        setSelectedImagesArray(array => {
+          selectedImagesArrayLocal = array;
+          return array;
+        });
         setIsFailed(true);
         setIsSuccess(false);
-        selectedImagesArray.forEach(
-          item =>
-            !item.isUploaded &&
-            RNBackgroundUpload.cancelUpload(item?.uploadId?.toString()),
-        );
+        selectedImagesArrayLocal.forEach(item => {
+          console.log(item?.uploadId);
+          !item.isUploaded &&
+            RNBackgroundUpload.cancelUpload(item?.uploadId?.toString());
+        });
         AppState.currentState === 'background' &&
           PushNotification.localNotification({
             id: '1',
@@ -552,6 +600,7 @@ const UploadScreen = () => {
     }
 
     setIsUploading(false);
+    isUploadingRef.current = false;
   };
 
   const DetailContainer = () => {
@@ -1038,6 +1087,7 @@ const UploadScreen = () => {
                   barcodeDetails,
                 );
 
+                setIsUploading(true);
                 uploadImages(barcodePath());
               } else {
                 Alert.alert(string.Please_scan_barcode);
@@ -1055,6 +1105,7 @@ const UploadScreen = () => {
                     !isAllNumber &&
                     checkBarcode(barcodeTextInputNonState.current)
                   ) {
+                    setIsUploading(true);
                     uploadImages(uploadPaths());
                   } else {
                     Alert.alert(string.Please_enter_valid_barcode);
@@ -1144,6 +1195,7 @@ const UploadScreen = () => {
       //     '🚀 ~ file: upload.js ~ line 543 ~ OnCloseHandler',
       //     isFailed,
       //   );
+      setIsUploading(true);
       uploadImages(isScanBarcodeSelected ? barcodePath() : uploadPaths());
       // }, 1000);
       return;
