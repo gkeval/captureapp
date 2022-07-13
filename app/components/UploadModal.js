@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Image,
   AppState,
+  Platform,
 } from 'react-native';
 import {measureConnectionSpeed} from 'react-native-network-bandwith-speed';
 import PushNotification from 'react-native-push-notification';
@@ -22,14 +23,16 @@ const UploadModal = ({
   onClose,
   failed = false,
   isUploading,
+  networkSpeed,
 }) => {
   const {selectedImagesArray, string} = React.useContext(AppContext);
   const [completedFiles, setCompletedFiles] = useState(0);
   const [completedFilesSize, setCompletedFilesSize] = useState(0);
   const [estimatedTime, setEstimatedTime] = useState(0);
-  const [networkSpeed, setNetworkSpeed] = useState(0);
+  const [estimatedTimeInSec, setEstimatedTimeInSec] = useState(0);
+  // const [networkSpeed, setNetworkSpeed] = useState(0);
 
-  function secondsToTime(secs) {
+  function secondsToTime(secs = 0) {
     var hours = Math.floor(secs / (60 * 60));
 
     var divisor_for_minutes = secs % (60 * 60);
@@ -44,23 +47,23 @@ const UploadModal = ({
     if (seconds) obj += seconds + 'sec';
     return obj;
   }
-  const getNetworkBandwidth = async finalSize => {
-    try {
-      const networkSpeed = await measureConnectionSpeed();
-      if (networkSpeed.metric !== 'MBps') {
-        return setNetworkSpeed(finalSize / (networkSpeed.speed / 2000));
-      } else {
-        return setNetworkSpeed(finalSize / (networkSpeed.speed / 6));
-      }
-    } catch (err) {
-      console.log(err, 'error');
-    }
-  };
-  useEffect(() => {
-    if (!estimatedTime && totalFileSize) {
-      getNetworkBandwidth(totalFileSize);
-    }
-  }, [totalFileSize]);
+  // const getNetworkBandwidth = async finalSize => {
+  //   try {
+  //     const networkSpeed = await measureConnectionSpeed();
+  //     if (networkSpeed.metric !== 'MBps') {
+  //       return setNetworkSpeed(finalSize / (networkSpeed.speed / 2000));
+  //     } else {
+  //       return setNetworkSpeed(finalSize / (networkSpeed.speed / 6));
+  //     }
+  //   } catch (err) {
+  //     console.log(err, 'error');
+  //   }
+  // };
+  // useEffect(() => {
+  //   if (!estimatedTime && totalFileSize) {
+  //     getNetworkBandwidth(totalFileSize);
+  //   }
+  // }, [totalFileSize]);
 
   useEffect(() => {
     // console.log(selectedImagesArray);
@@ -82,29 +85,48 @@ const UploadModal = ({
   }, [selectedImagesArray]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (networkSpeed > 0) {
-        setNetworkSpeed(networkSpeed - 1);
-        setEstimatedTime(secondsToTime(networkSpeed));
-      }
+    let interval = null;
+    console.log(
+      '🚀 ~ file: UploadModal.js ~ line 91 ~ useEffect ~ networkSpeed',
+      networkSpeed,
+      isUploading,
+    );
+    // if (isUploading) {
+    setEstimatedTimeInSec(networkSpeed?.timeInSec);
+    interval = setInterval(() => {
+      // if (networkSpeed > 0) {
+      setEstimatedTimeInSec(time => {
+        if (time > 1) {
+          return time - 1;
+        } else {
+          return time;
+        }
+      });
+      // }
     }, 1000);
+    // }
 
     return () => clearInterval(interval);
-  }, [networkSpeed]);
+  }, [networkSpeed, isUploading]);
+
+  useEffect(() => {
+    setEstimatedTime(secondsToTime(estimatedTimeInSec));
+  }, [estimatedTimeInSec]);
 
   useEffect(() => {
     if (AppState.currentState === 'background') {
       console.log('notification');
-      PushNotification.localNotification({
-        id: '1',
-        channelId: 'progress',
-        title: string.Uploading,
-        message: `${completedFiles}/${
-          selectedImagesArray?.length || 0
-        } | ${completedFilesSize}/${totalFileSize} MB`,
-        smallIcon: 'ic_launcher',
-        ongoing: true,
-      });
+      Platform.OS === 'android' &&
+        PushNotification.localNotification({
+          id: '1',
+          channelId: 'progress',
+          title: string.Uploading,
+          message: `${completedFiles}/${
+            selectedImagesArray?.length || 0
+          } | ${completedFilesSize}/${totalFileSize} MB`,
+          smallIcon: 'ic_launcher',
+          ongoing: true,
+        });
     }
   }, [
     completedFiles,
@@ -120,16 +142,17 @@ const UploadModal = ({
       appState => {
         if (appState === 'background') {
           if (isUploading) {
-            PushNotification.localNotification({
-              id: '1',
-              channelId: 'progress',
-              title: string.Uploading,
-              message: `(${completedFiles}/${
-                selectedImagesArray?.length || 0
-              }) | (${completedFilesSize}/${totalFileSize} MB)`,
-              smallIcon: 'ic_launcher',
-              ongoing: true,
-            });
+            Platform.OS === 'android' &&
+              PushNotification.localNotification({
+                id: '1',
+                channelId: 'progress',
+                title: string.Uploading,
+                message: `(${completedFiles}/${
+                  selectedImagesArray?.length || 0
+                }) | (${completedFilesSize}/${totalFileSize} MB)`,
+                smallIcon: 'ic_launcher',
+                ongoing: true,
+              });
           }
         }
       },
