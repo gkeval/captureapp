@@ -9,7 +9,6 @@ import {
   AppState,
   Platform,
 } from 'react-native';
-import {measureConnectionSpeed} from 'react-native-network-bandwith-speed';
 import PushNotification from 'react-native-push-notification';
 import {AppContext} from '../context/appContextProvider';
 import colors from '../theme/colors';
