@@ -60,13 +60,13 @@ const CompaniesList = props => {
           <Text style={styles.companyNameText}>{item.companyName}</Text>
           <View style={styles.arrowIconsContainer}>
             <Image
-              source={require('../assets/images/up_arrow.png')}
+              source={require('../assets/images/drag_indicator.png')}
               style={styles.arrowIcons}
             />
-            <Image
+            {/* <Image
               source={require('../assets/images/down_arrow.png')}
               style={styles.arrowIcons}
-            />
+            /> */}
           </View>
         </TouchableOpacity>
       </ScaleDecorator>

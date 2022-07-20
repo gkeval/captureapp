@@ -25,7 +25,7 @@ import {goBack, navigate} from '../utils/navigationUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import {AppContext} from '../context/appContextProvider';
-import {RNS3} from 'react-native-aws3';
+import {RNS3} from '../sdk/RNS3/src/RNS3';
 import {S3} from '@aws-sdk/client-s3';
 import {CreateBucketCommand} from '@aws-sdk/client-s3';
 import moment from 'moment';
@@ -87,45 +87,45 @@ const UploadScreen = () => {
     );
   }, [networkSpeed]);
 
-  // useEffect(() => {
-  //   console.log(
-  //     '🚀 ~ file: upload.js ~ line 92 ~ BackgroundTimer.runBackgroundTimer ~ isUploading',
-  //     isUploadingRef.current,
-  //   );
-  //   BackgroundTimer.runBackgroundTimer(() => {
-  //     // if (isUploadingRef.current) {
-  //     let selectedImagesArrayLocal = null;
-  //     setSelectedImagesArray(array => {
-  //       selectedImagesArrayLocal = array;
-  //       return array;
-  //     });
-  //     let completedFiles = 0;
-  //     let completedFilesSize = 0;
-  //     let totalFileSize = 0;
-  //     selectedImagesArrayLocal.forEach(item => {
-  //       totalFileSize = totalFileSize + item.node.image.fileSize;
-  //       if (item.isUploaded) {
-  //         completedFilesSize = completedFilesSize + item.node.image.fileSize;
-  //         completedFiles++;
-  //       }
-  //     });
-  //     AppState.currentState === 'background' &&
-  //       PushNotification.localNotification({
-  //         id: '1',
-  //         channelId: 'progress',
-  //         title: string.Uploading,
-  //         message: `${completedFiles}/${
-  //           selectedImagesArrayLocal?.length || 0
-  //         } | ${completedFilesSize}/${totalFileSize} MB`,
-  //         smallIcon: 'ic_launcher',
-  //         ongoing: true,
-  //       });
-  //     // }
-  //   }, 7000);
-  //   return () => {
-  //     BackgroundTimer.stopBackgroundTimer();
-  //   };
-  // }, [isUploadingRef, string]);
+  useEffect(() => {
+    console.log(
+      '🚀 ~ file: upload.js ~ line 92 ~ BackgroundTimer.runBackgroundTimer ~ isUploading',
+      isUploadingRef.current,
+    );
+    BackgroundTimer.runBackgroundTimer(() => {
+      // if (isUploadingRef.current) {
+      let selectedImagesArrayLocal = null;
+      setSelectedImagesArray(array => {
+        selectedImagesArrayLocal = array;
+        return array;
+      });
+      let completedFiles = 0;
+      let completedFilesSize = 0;
+      let totalFileSize = 0;
+      selectedImagesArrayLocal.forEach(item => {
+        totalFileSize = totalFileSize + item.node.image.fileSize;
+        if (item.isUploaded) {
+          completedFilesSize = completedFilesSize + item.node.image.fileSize;
+          completedFiles++;
+        }
+      });
+      AppState.currentState === 'background' &&
+        PushNotification.localNotification({
+          id: '1',
+          channelId: 'progress',
+          title: string.Uploading,
+          message: `${completedFiles}/${
+            selectedImagesArrayLocal?.length || 0
+          } | ${completedFilesSize}/${totalFileSize} MB`,
+          smallIcon: 'ic_launcher',
+          ongoing: true,
+        });
+      // }
+    }, 7000);
+    return () => {
+      BackgroundTimer.stopBackgroundTimer();
+    };
+  }, [isUploadingRef, string]);
 
   const uploadImages = async uploadPath => {
     isUploadingRef.current = true;
@@ -165,7 +165,7 @@ const UploadScreen = () => {
     //   console.log('BUCKET CREATION FAILED', error);
     // }
 
-    const currentDateAndTime = moment().format('YYYYMMDD_HHMMSS');
+    const currentDateAndTime = moment().format('YYYYMMDD_HHmmss');
 
     let optionalCharacter = '';
     if (uploadPath?.afterPipeData) {
@@ -359,7 +359,7 @@ const UploadScreen = () => {
       });
     };
 
-    async function uploadManyFilesThenPOST(files) {
+    const uploadManyFilesThenPOST = async files => {
       try {
         setIsUploading(true);
         const uploadIds = await Promise.all(
@@ -376,7 +376,7 @@ const UploadScreen = () => {
         const uploadStatus = Promise.all(
           uploadIds.map(uploadId => listenForUploads(uploadId)),
         );
-        RNBackgroundUpload.canSuspendIfBackground();
+        // RNBackgroundUpload.canSuspendIfBackground();
         const uploadStatusResolved = await uploadStatus;
         console.log(
           '🚀 ~ file: upload.js ~ line 227 ~ uploadManyFilesThenPOST ~ uploadIds',
@@ -401,6 +401,7 @@ const UploadScreen = () => {
               // message: 'Uploaded successfully',
               smallIcon: 'ic_launcher',
             });
+          // RNBackgroundUpload.canSuspendIfBackground();
         } else {
           setIsFailed(true);
           setIsSuccess(false);
@@ -412,6 +413,7 @@ const UploadScreen = () => {
               message: string.Try_Again,
               smallIcon: 'ic_launcher',
             });
+          // RNBackgroundUpload.canSuspendIfBackground();
           return false;
         }
       } catch (error) {
@@ -437,8 +439,8 @@ const UploadScreen = () => {
           });
         console.error(error);
       }
-      RNBackgroundUpload.canSuspendIfBackground();
-    }
+      // RNBackgroundUpload.canSuspendIfBackground();
+    };
 
     if (Platform.OS === 'ios') {
       uploadManyFilesThenPOST(selectedImagesArray);
@@ -1202,11 +1204,13 @@ const UploadScreen = () => {
     }
     if (!isFailed && !isSuccess) {
       isRunning = false;
-      selectedImagesArray.forEach(
-        item =>
-          !item.isUploaded &&
-          RNBackgroundUpload.cancelUpload(item?.uploadId?.toString()),
-      );
+      Platform.OS === 'android'
+        ? RNS3.abort()
+        : selectedImagesArray.forEach(
+            item =>
+              !item.isUploaded &&
+              RNBackgroundUpload.cancelUpload(item?.uploadId?.toString()),
+          );
       setIsFailed(true);
     } else {
       goBack();

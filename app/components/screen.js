@@ -21,10 +21,11 @@ const Screen = ({
   return (
     <View style={styles.container}>
       {isScrollable ? (
-        <ImageBackground
+        <View style={styles.background}>
+          {/* <ImageBackground
           source={require('../assets/images/grey_stats_icon.png')}
           imageStyle={styles.backgroundStyle}
-          style={styles.background}>
+          style={styles.background}> */}
           <ScrollView
             overScrollMode="never"
             contentContainerStyle={{flexGrow: 1}}>
@@ -35,17 +36,20 @@ const Screen = ({
               </View>
             </KeyboardAvoidingView>
           </ScrollView>
-        </ImageBackground>
+          {/* </ImageBackground> */}
+        </View>
       ) : (
-        <ImageBackground
+        <View style={styles.background}>
+          {/* <ImageBackground
           source={require('../assets/images/grey_stats_icon.png')}
           imageStyle={styles.backgroundStyle}
-          style={styles.background}>
+          style={styles.background}> */}
           <Header isRadius={isRadius} isLogoPressable={isLogoPressable} />
           <View style={styles.screenContainer}>
             {!isLoading ? children : <Loader />}
           </View>
-        </ImageBackground>
+          {/* </ImageBackground> */}
+        </View>
       )}
     </View>
   );
