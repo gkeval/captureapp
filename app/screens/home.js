@@ -207,7 +207,7 @@ const Home = () => {
 
   const checkIosPermission = async () => {
     const status = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
-    Alert.alert(status);
+    // Alert.alert(status);
     if (status === RESULTS.GRANTED) {
       setHasStoragePermission(true);
       console.log('You have the permission!');

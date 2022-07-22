@@ -28,6 +28,7 @@ const Screen = ({
           style={styles.background}> */}
           <ScrollView
             overScrollMode="never"
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{flexGrow: 1}}>
             <KeyboardAvoidingView style={{flex: 1}} behavior="margin">
               <Header isRadius={isRadius} isLogoPressable={isLogoPressable} />

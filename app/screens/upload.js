@@ -14,6 +14,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   AppState,
+  Keyboard,
 } from 'react-native';
 import Header from '@components/header';
 import styles from './styles/upload.styles';
@@ -61,12 +62,6 @@ const UploadScreen = () => {
   const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [networkSpeed, setNetworkSpeed] = useState(0);
-  const isFailedRef = React.useRef(false);
-  const isUploadingRef = React.useRef(false);
-
-  useEffect(() => {
-    isFailedRef.current = isFailed;
-  }, [isFailed]);
 
   // useEffect(() => {
 
@@ -80,61 +75,8 @@ const UploadScreen = () => {
     // }
   }, [selectedImagesArray]);
 
-  useEffect(() => {
-    console.log(
-      '🚀 ~ file: upload.js ~ line 83 ~ useEffect ~ networkSpeed',
-      networkSpeed,
-    );
-  }, [networkSpeed]);
-
-  useEffect(() => {
-    console.log(
-      '🚀 ~ file: upload.js ~ line 92 ~ BackgroundTimer.runBackgroundTimer ~ isUploading',
-      isUploadingRef.current,
-    );
-    BackgroundTimer.runBackgroundTimer(() => {
-      // if (isUploadingRef.current) {
-      let selectedImagesArrayLocal = null;
-      setSelectedImagesArray(array => {
-        selectedImagesArrayLocal = array;
-        return array;
-      });
-      let completedFiles = 0;
-      let completedFilesSize = 0;
-      let totalFileSize = 0;
-      selectedImagesArrayLocal.forEach(item => {
-        totalFileSize = totalFileSize + item.node.image.fileSize;
-        if (item.isUploaded) {
-          completedFilesSize = completedFilesSize + item.node.image.fileSize;
-          completedFiles++;
-        }
-      });
-      AppState.currentState === 'background' &&
-        PushNotification.localNotification({
-          id: '1',
-          channelId: 'progress',
-          title: string.Uploading,
-          message: `${completedFiles}/${
-            selectedImagesArrayLocal?.length || 0
-          } | ${completedFilesSize}/${totalFileSize} MB`,
-          smallIcon: 'ic_launcher',
-          ongoing: true,
-        });
-      // }
-    }, 7000);
-    return () => {
-      BackgroundTimer.stopBackgroundTimer();
-    };
-  }, [isUploadingRef, string]);
-
   const uploadImages = async uploadPath => {
-    isUploadingRef.current = true;
     setIsUploading(true);
-    setNetworkSpeed({
-      metric: 'KBps',
-      speed: 1000,
-      timeInSec: parseInt(totalFileSizeState * 2),
-    });
     console.log(
       '🚀 ~ file: upload.js ~ line 339 ~ UploadScreen ~ parseInt(parseInt(totalFileSizeState) / 1000)',
       parseInt(totalFileSizeState),
@@ -222,7 +164,6 @@ const UploadScreen = () => {
     };
 
     const listenForUploads = async uploadId => {
-      let prevTime = Date.now();
       return new Promise((resolve, reject) => {
         const errorListener = RNBackgroundUpload.addListener(
           'error',
@@ -251,11 +192,11 @@ const UploadScreen = () => {
           'completed',
           uploadId,
           response => {
-            let selectedImagesArrayLocal = null;
-            setSelectedImagesArray(array => {
-              selectedImagesArrayLocal = array;
-              return array;
-            });
+            // let selectedImagesArrayLocal = null;
+            // setSelectedImagesArray(array => {
+            //   selectedImagesArrayLocal = array;
+            //   return array;
+            // });
             // let completedFiles = 0;
             // let completedFilesSize = 0;
             // let totalFileSize = 0;
@@ -278,56 +219,6 @@ const UploadScreen = () => {
             //   ongoing: true,
             // });
             if (response?.responseCode === 201) {
-              const currentTime = Date.now();
-              const diff = parseInt(
-                parseInt(parseInt(currentTime) - parseInt(prevTime)) / 1000,
-              );
-              console.log(
-                '🚀 ~ file: upload.js ~ line 249 ~ returnnewPromise ~ diff',
-                diff,
-              );
-              const progressDiff = selectedImagesArrayLocal.filter(item => {
-                console.log(
-                  '🚀 ~ file: upload.js ~ line 259 ~ returnnewPromise ~ item',
-                  item,
-                );
-
-                return item.uploadId === uploadId;
-              })[0]?.node?.image?.fileSize;
-              console.log(
-                '🚀 ~ file: upload.js ~ line 253 ~ returnnewPromise ~ progressDiff',
-                progressDiff,
-              );
-              const speed = parseInt(progressDiff) / parseInt(diff);
-
-              // const finalSpeed = parseFloat(speed / 1000 / 1000).toFixed(2);
-              // const finalSpeedKBps = parseFloat(speed / 1000).toFixed(2);
-              let reminingFileSize = 0;
-              selectedImagesArray.forEach(item => {
-                if (!item.isUploaded) {
-                  reminingFileSize = parseInt(
-                    parseInt(reminingFileSize / 1000) +
-                      parseInt(item.node.image.fileSize / 1000),
-                  );
-                }
-              });
-              console.log(
-                '🚀 ~ file: upload.js ~ line 446 ~ upload ~ reminingFileSize',
-                reminingFileSize,
-                speed,
-              );
-              const finalSpeed = parseInt(parseInt(speed) / 1000);
-              console.log({
-                reminingFileSize: reminingFileSize,
-                metric: 'KBps',
-                speed: finalSpeed,
-                timeInSec: parseInt(reminingFileSize / finalSpeed),
-              });
-              setNetworkSpeed({
-                metric: 'KBps',
-                speed: finalSpeed,
-                timeInSec: parseInt(reminingFileSize / finalSpeed),
-              });
               setSelectedImagesArray(selectedImagesArray =>
                 selectedImagesArray.map(item => {
                   if (item.uploadId === uploadId) {
@@ -376,7 +267,7 @@ const UploadScreen = () => {
         const uploadStatus = Promise.all(
           uploadIds.map(uploadId => listenForUploads(uploadId)),
         );
-        // RNBackgroundUpload.canSuspendIfBackground();
+        RNBackgroundUpload.canSuspendIfBackground();
         const uploadStatusResolved = await uploadStatus;
         console.log(
           '🚀 ~ file: upload.js ~ line 227 ~ uploadManyFilesThenPOST ~ uploadIds',
@@ -401,7 +292,7 @@ const UploadScreen = () => {
               // message: 'Uploaded successfully',
               smallIcon: 'ic_launcher',
             });
-          // RNBackgroundUpload.canSuspendIfBackground();
+          RNBackgroundUpload.canSuspendIfBackground();
         } else {
           setIsFailed(true);
           setIsSuccess(false);
@@ -413,10 +304,18 @@ const UploadScreen = () => {
               message: string.Try_Again,
               smallIcon: 'ic_launcher',
             });
-          // RNBackgroundUpload.canSuspendIfBackground();
+          RNBackgroundUpload.canSuspendIfBackground();
           return false;
         }
       } catch (error) {
+        AppState.currentState === 'background' &&
+          PushNotification.localNotification({
+            id: '1',
+            channelId: 'progress',
+            title: string.Upload_Failed,
+            message: string.Try_Again,
+            smallIcon: 'ic_launcher',
+          });
         let selectedImagesArrayLocal = null;
         setSelectedImagesArray(array => {
           selectedImagesArrayLocal = array;
@@ -429,21 +328,13 @@ const UploadScreen = () => {
           !item.isUploaded &&
             RNBackgroundUpload.cancelUpload(item?.uploadId?.toString());
         });
-        AppState.currentState === 'background' &&
-          PushNotification.localNotification({
-            id: '1',
-            channelId: 'progress',
-            title: string.Upload_Failed,
-            message: string.Try_Again,
-            smallIcon: 'ic_launcher',
-          });
         console.error(error);
       }
-      // RNBackgroundUpload.canSuspendIfBackground();
+      RNBackgroundUpload.canSuspendIfBackground();
     };
 
     if (Platform.OS === 'ios') {
-      uploadManyFilesThenPOST(selectedImagesArray);
+      await uploadManyFilesThenPOST(selectedImagesArray);
     } else {
       for (const [index, element] of selectedImagesArray.entries()) {
         let numOfFailes = 0;
@@ -486,45 +377,9 @@ const UploadScreen = () => {
           };
 
           const upload = async () => {
-            let prevTime = Date.now();
-            let prevProgress = 0;
             const result = await RNS3.put(file, options);
             // [isFailed && !isSuccess ? 'abort' : 'progress'](r => r)
             if (result.status === 201) {
-              const currentTime = Date.now();
-              const diff = parseInt((currentTime - prevTime) / 1000);
-              const progressDiff = element.node.image.fileSize;
-              const speed = progressDiff / diff;
-
-              // const finalSpeed = parseFloat(speed / 1000 / 1000).toFixed(2);
-              // const finalSpeedKBps = parseFloat(speed / 1000).toFixed(2);
-              let reminingFileSize = 0;
-              selectedImagesArray.forEach(item => {
-                if (!item.isUploaded) {
-                  reminingFileSize = parseInt(
-                    parseInt(reminingFileSize / 1000) +
-                      parseInt(item.node.image.fileSize / 1000),
-                  );
-                }
-              });
-              console.log(
-                '🚀 ~ file: upload.js ~ line 446 ~ upload ~ reminingFileSize',
-                reminingFileSize,
-              );
-              const finalSpeed = parseInt(parseInt(speed) / 1000);
-              console.log({
-                reminingFileSize: reminingFileSize,
-                metric: 'KBps',
-                speed: finalSpeed,
-                timeInSec: parseInt(reminingFileSize / finalSpeed),
-              });
-              setNetworkSpeed({
-                metric: 'KBps',
-                speed: finalSpeed,
-                timeInSec: parseInt(reminingFileSize / finalSpeed),
-              });
-
-              prevTime = currentTime;
               // const selectedImagesNew = selectedImagesArray;
               // selectedImagesNew[index].isUploaded = true;
               setSelectedImagesArray(selectedImagesArray =>
@@ -602,7 +457,6 @@ const UploadScreen = () => {
     }
 
     setIsUploading(false);
-    isUploadingRef.current = false;
   };
 
   const DetailContainer = () => {
@@ -645,13 +499,13 @@ const UploadScreen = () => {
     setIsScanBarcodeSelected,
   }) => {
     return (
-      <View style={styles.scanBarcodeContainer}>
-        <Pressable
-          style={styles.titleContainer}
-          onPress={() => {
-            // selectedCompanyNonState.current = null;
-            setIsScanBarcodeSelected(true);
-          }}>
+      <Pressable
+        style={styles.scanBarcodeContainer}
+        onPress={() => {
+          // selectedCompanyNonState.current = null;
+          setIsScanBarcodeSelected(true);
+        }}>
+        <View style={styles.titleContainer}>
           <View style={styles.radioButtonOuter}>
             {isScanBarcodeSelected && <View style={styles.radioButtonInner} />}
           </View>
@@ -663,7 +517,7 @@ const UploadScreen = () => {
             }>
             {string.Scan_barcode}
           </Text>
-        </Pressable>
+        </View>
         <View style={{width: '100%'}}>
           <TouchableOpacity
             style={[
@@ -728,7 +582,7 @@ const UploadScreen = () => {
             </View>
           </View>
         )}
-      </View>
+      </Pressable>
     );
   };
 
@@ -742,7 +596,16 @@ const UploadScreen = () => {
     const [selectedCompany, setSelectedCompany] = useState({});
     // const [selectedCompany, setSelectedCompany] = useState({});
     // const [barcodeTextInput, setBarcodeTextInput] = useState('');
-    const [isEditable, setIsEditable] = useState(true);
+    const [isEditable, setIsEditable] = useState(false);
+    const textInputRef = React.useRef(null);
+
+    useEffect(() => {
+      if (!isScanBarcodeSelected && companyList.length > 0) {
+        setIsEditable(true);
+      } else {
+        setIsEditable(false);
+      }
+    }, [isScanBarcodeSelected, companyList]);
 
     const getCompanyList = async () => {
       setIsCompanyListLoading(true);
@@ -856,13 +719,16 @@ const UploadScreen = () => {
     useEffect(() => {
       // const capitalizedText = barcodeTextInput.toUpperCase();
       // setBarcodeTextInput(capitalizedText);
+      if (barcodeTextInput.length === 10) {
+        Keyboard.dismiss();
+      }
     }, [barcodeTextInput]);
 
     return (
-      <View style={styles.scanBarcodeContainer}>
-        <Pressable
-          style={styles.titleContainer}
-          onPress={() => setIsScanBarcodeSelected(false)}>
+      <Pressable
+        style={styles.scanBarcodeContainer}
+        onPress={() => setIsScanBarcodeSelected(false)}>
+        <View style={styles.titleContainer}>
           <View style={styles.radioButtonOuter}>
             {!isScanBarcodeSelected && <View style={styles.radioButtonInner} />}
           </View>
@@ -874,28 +740,33 @@ const UploadScreen = () => {
             }>
             {string.Enter_code_Manually}
           </Text>
-        </Pressable>
+        </View>
         <View
           style={[
             styles.barcodeTextInputContainer,
             !isScanBarcodeSelected && styles.barcodeTextSelected,
+            isScanBarcodeSelected || !isEditable
+              ? styles.barcodeTextInputNotSelected
+              : null,
           ]}>
-          <TextInput
-            style={[
-              styles.barcodeTextInput,
-              !isScanBarcodeSelected && styles.barcodeTextSelected,
-              Platform.OS === 'android' && {padding: 0},
-            ]}
-            // autoCapitalize={'characters'}
-            maxLength={10}
-            editable={
-              !isScanBarcodeSelected && isEditable && companyList.length > 0
-            }
-            value={barcodeTextInput}
-            onChangeText={setBarcodeTextInputFunc}
-            secureTextEntry={Platform.OS === 'ios' ? false : true}
-            keyboardType={Platform.OS === 'ios' ? null : 'visible-password'}
-          />
+          {isEditable && (
+            <TextInput
+              style={[
+                styles.barcodeTextInput,
+                !isScanBarcodeSelected && styles.barcodeTextSelected,
+                Platform.OS === 'android' && {padding: 0},
+              ]}
+              // autoCapitalize={'characters'}
+              maxLength={10}
+              // editable={isEditable}
+              value={barcodeTextInput}
+              onChangeText={setBarcodeTextInputFunc}
+              secureTextEntry={Platform.OS === 'ios' ? false : true}
+              keyboardType={Platform.OS === 'ios' ? null : 'visible-password'}
+              ref={textInputRef}
+              autoFocus={true}
+            />
+          )}
         </View>
         {!isCompanyListLoading && !isScanBarcodeSelected && (
           <View style={styles.companyDetailsContainer}>
@@ -929,7 +800,7 @@ const UploadScreen = () => {
             </View>
           </View>
         )}
-      </View>
+      </Pressable>
     );
   };
 
@@ -1204,6 +1075,7 @@ const UploadScreen = () => {
     }
     if (!isFailed && !isSuccess) {
       isRunning = false;
+      setIsUploading(false);
       Platform.OS === 'android'
         ? RNS3.abort()
         : selectedImagesArray.forEach(

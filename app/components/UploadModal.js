@@ -27,11 +27,13 @@ const UploadModal = ({
   const {selectedImagesArray, string} = React.useContext(AppContext);
   const [completedFiles, setCompletedFiles] = useState(0);
   const [completedFilesSize, setCompletedFilesSize] = useState(0);
-  const [estimatedTime, setEstimatedTime] = useState(0);
-  const [estimatedTimeInSec, setEstimatedTimeInSec] = useState(0);
-  // const [networkSpeed, setNetworkSpeed] = useState(0);
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [elapsedTimeInDetail, setElapsedTimeInDetail] = useState(
+    `0 ${string.sec}`,
+  );
 
   function secondsToTime(secs = 0) {
+    if (secs === 0) return `0 ${string.sec}`;
     var hours = Math.floor(secs / (60 * 60));
 
     var divisor_for_minutes = secs % (60 * 60);
@@ -41,28 +43,11 @@ const UploadModal = ({
     var seconds = Math.ceil(divisor_for_seconds);
 
     let obj = '';
-    if (hours) obj += hours + 'hr ';
-    if (minutes) obj += minutes + 'min ';
-    if (seconds) obj += seconds + 'sec';
+    if (hours) obj += hours + '' + string.hour;
+    if (minutes) obj += minutes + ' ' + string.min;
+    if (seconds) obj += seconds + ' ' + string.sec;
     return obj;
   }
-  // const getNetworkBandwidth = async finalSize => {
-  //   try {
-  //     const networkSpeed = await measureConnectionSpeed();
-  //     if (networkSpeed.metric !== 'MBps') {
-  //       return setNetworkSpeed(finalSize / (networkSpeed.speed / 2000));
-  //     } else {
-  //       return setNetworkSpeed(finalSize / (networkSpeed.speed / 6));
-  //     }
-  //   } catch (err) {
-  //     console.log(err, 'error');
-  //   }
-  // };
-  // useEffect(() => {
-  //   if (!estimatedTime && totalFileSize) {
-  //     getNetworkBandwidth(totalFileSize);
-  //   }
-  // }, [totalFileSize]);
 
   useEffect(() => {
     // console.log(selectedImagesArray);
@@ -86,80 +71,77 @@ const UploadModal = ({
   useEffect(() => {
     let interval = null;
     console.log(
-      '🚀 ~ file: UploadModal.js ~ line 91 ~ useEffect ~ networkSpeed',
-      networkSpeed,
+      '🚀 ~ file: UploadModal.js ~ line 91 ~ useEffect ~ isUploading',
       isUploading,
     );
-    // if (isUploading) {
-    setEstimatedTimeInSec(networkSpeed?.timeInSec);
-    interval = setInterval(() => {
-      // if (networkSpeed > 0) {
-      setEstimatedTimeInSec(time => {
-        if (time > 1) {
-          return time - 1;
-        } else {
-          return time;
-        }
-      });
-      // }
-    }, 1000);
-    // }
+    if (isUploading) {
+      setElapsedTime(0);
+      setElapsedTimeInDetail(secondsToTime(0));
+      interval = setInterval(() => {
+        // if (networkSpeed > 0) {
+        setElapsedTime(time => {
+          setElapsedTimeInDetail(secondsToTime(time + 1));
+          return time + 1;
+        });
+        // }
+      }, 1000);
+    } else {
+      setElapsedTime(0);
+      setElapsedTimeInDetail(secondsToTime(0));
+      clearInterval(interval);
+    }
 
     return () => clearInterval(interval);
-  }, [networkSpeed, isUploading]);
+  }, [isUploading]);
 
-  useEffect(() => {
-    setEstimatedTime(secondsToTime(estimatedTimeInSec));
-  }, [estimatedTimeInSec]);
+  // useEffect(() => {
+  //   if (AppState.currentState === 'background') {
+  //     console.log('notification');
+  //     Platform.OS === 'android' &&
+  //       PushNotification.localNotification({
+  //         id: '1',
+  //         channelId: 'progress',
+  //         title: string.Uploading,
+  //         message: `${completedFiles}/${
+  //           selectedImagesArray?.length || 0
+  //         } | ${completedFilesSize}/${totalFileSize} MB`,
+  //         smallIcon: 'ic_launcher',
+  //         ongoing: true,
+  //       });
+  //   }
+  // }, [
+  //   completedFiles,
+  //   selectedImagesArray,
+  //   completedFilesSize,
+  //   totalFileSize,
+  //   string,
+  // ]);
 
-  useEffect(() => {
-    if (AppState.currentState === 'background') {
-      console.log('notification');
-      Platform.OS === 'android' &&
-        PushNotification.localNotification({
-          id: '1',
-          channelId: 'progress',
-          title: string.Uploading,
-          message: `${completedFiles}/${
-            selectedImagesArray?.length || 0
-          } | ${completedFilesSize}/${totalFileSize} MB`,
-          smallIcon: 'ic_launcher',
-          ongoing: true,
-        });
-    }
-  }, [
-    completedFiles,
-    selectedImagesArray,
-    completedFilesSize,
-    totalFileSize,
-    string,
-  ]);
-
-  useEffect(() => {
-    const appStateChangeEvent = AppState.addEventListener(
-      'change',
-      appState => {
-        if (appState === 'background') {
-          if (isUploading) {
-            Platform.OS === 'android' &&
-              PushNotification.localNotification({
-                id: '1',
-                channelId: 'progress',
-                title: string.Uploading,
-                message: `(${completedFiles}/${
-                  selectedImagesArray?.length || 0
-                }) | (${completedFilesSize}/${totalFileSize} MB)`,
-                smallIcon: 'ic_launcher',
-                ongoing: true,
-              });
-          }
-        }
-      },
-    );
-    return () => {
-      appStateChangeEvent.remove();
-    };
-  }, [string]);
+  // useEffect(() => {
+  //   const appStateChangeEvent = AppState.addEventListener(
+  //     'change',
+  //     appState => {
+  //       if (appState === 'background') {
+  //         if (isUploading) {
+  //           Platform.OS === 'android' &&
+  //             PushNotification.localNotification({
+  //               id: '1',
+  //               channelId: 'progress',
+  //               title: string.Uploading,
+  //               message: `(${completedFiles}/${
+  //                 selectedImagesArray?.length || 0
+  //               }) | (${completedFilesSize}/${totalFileSize} MB)`,
+  //               smallIcon: 'ic_launcher',
+  //               ongoing: true,
+  //             });
+  //         }
+  //       }
+  //     },
+  //   );
+  //   return () => {
+  //     appStateChangeEvent.remove();
+  //   };
+  // }, [string]);
 
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
@@ -192,9 +174,7 @@ const UploadModal = ({
             ) : (
               <View>
                 <Text style={styles.menuItemText}>{string.Uploading}</Text>
-                <Text style={styles.subText}>
-                  {`${estimatedTime} ${string.remaining}`}
-                </Text>
+                <Text style={styles.subText}>{`${elapsedTimeInDetail}`}</Text>
                 <View style={styles.flexBox}>
                   <Text style={styles.subText}>{`(${completedFiles}/${
                     selectedImagesArray?.length || 0

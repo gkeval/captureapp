@@ -69,11 +69,14 @@ const styles = StyleSheet.create({
   },
   barcodeContainer: {
     flex: 1,
-    paddingHorizontal: 38,
+    // paddingHorizontal: 38,
     marginTop: 10,
   },
   scanBarcodeContainer: {
-    marginTop: 24,
+    // marginTop: 6,
+    paddingTop: 24,
+    paddingHorizontal: 38,
+    // backgroundColor: 'red',
   },
   titleContainer: {
     flexDirection: 'row',
@@ -257,6 +260,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.Primary,
     borderRadius: 12,
+  },
+  barcodeTextInputNotSelected: {
+    // marginTop: 12,
+    // marginLeft: 41,
+    // backgroundColor: Colors.LightGrey,
+    height: 40,
+    width: 140,
+    // justifyContent: 'center',
+    // padding: 8,
   },
 });
 export default styles;
