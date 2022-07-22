@@ -55,6 +55,6 @@ export class RNS3 {
     return this.request;
   }
   static abort() {
-    this.requested.abort();
+    this.requested?.abort();
   }
 }

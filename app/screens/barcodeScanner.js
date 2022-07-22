@@ -49,8 +49,25 @@ const BarcodeScanner = () => {
           '🚀 ~ file: barcodeScanner.js ~ line 40 ~ BarcodeScanner ~ companyList',
           companyList,
         );
+        if (
+          !(
+            /^(D[0-9]{1,6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/.test(data) ||
+            /^([A-Z]{2})(([0-9]{2})[0-9]{6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/.test(
+              data,
+            )
+          )
+        ) {
+          setBarcodeDetails();
+          Snackbar.show({
+            text: string.Invalid_barcode,
+            duration: Snackbar.LENGTH_LONG,
+          });
+          return null;
+        }
+
         const beforePipeData = data.split('|')[0];
         const afterPipeData = data.split('|')[1];
+        const afterSecondPipeData = data.length > 2 ? data.split('|')[2] : null;
         console.log(beforePipeData, afterPipeData);
         if (!beforePipeData || !afterPipeData) {
           Snackbar.show({
@@ -71,7 +88,7 @@ const BarcodeScanner = () => {
           '🚀 ~ file: barcodeScanner.js ~ line 48 ~ BarcodeScanner ~ isCompanyExists',
           isCompanyExists,
         );
-        if (isCompanyExists && afterPipeData.length <= 3) {
+        if (isCompanyExists && afterPipeData.length <= 2) {
           let isDossier = false;
 
           let barcodeData;
@@ -80,71 +97,104 @@ const BarcodeScanner = () => {
             company => company.suffix === companySuffix,
           );
 
-          if (beforePipeData[0] === 'D') {
-            console.log('dossier');
-            const beforePipeDataWithoutD = beforePipeData.slice(1);
+          if (
+            /^(D[0-9]{1,6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/.test(data)
+          ) {
+            await setBarcodeDetails({
+              type: 'dossier',
+              barcodeData: data,
+              company: company,
+            });
+            barcodeData = {type: 'dossier', barcodeData: data};
+            isDossier = true;
+            goBack();
             console.log(
-              '🚀 ~ file: barcodeScanner.js ~ line 69 ~ BarcodeScanner ~ beforePipeDataWithoutD',
-              beforePipeDataWithoutD,
+              'dossier',
+              /^(D[0-9]{1,6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/,
             );
-            const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
-            console.log(
-              '🚀 ~ file: barcodeScanner.js ~ line 76 ~ BarcodeScanner ~ isAllNumeric',
-              isAllNumeric,
-            );
-            if (isAllNumeric) {
-              if (beforePipeData.length <= 7) {
-                isDossier = true;
-                await setBarcodeDetails({
-                  type: 'dossier',
-                  barcodeData: data,
-                  company: company,
-                });
-                barcodeData = {type: 'dossier', barcodeData: data};
-                goBack();
-                return true;
-              }
-              //   Snackbar.show({
-              //     text: 'Invalid barcode',
-              //     duration: Snackbar.LENGTH_SHORT,
-              //   });
-              //   setBarcodeDetails();
-              //   return false;
-              // }
-            }
+            return null;
+          } else if (
+            /^([A-Z]{2})(([0-9]{2})[0-9]{6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/.test(
+              data,
+            )
+          ) {
+            await setBarcodeDetails({
+              type: 'document',
+              barcodeData: data,
+              company: company,
+            });
+            barcodeData = {type: 'document', barcodeData: data};
+            isDossier = false;
+            goBack();
+            console.log('document');
+            return null;
+          } else {
+            setBarcodeDetails();
+            Snackbar.show({
+              text: string.Invalid_barcode,
+              duration: Snackbar.LENGTH_SHORT,
+            });
+            return null;
           }
 
-          if (!isDossier) {
-            console.log('not dossier');
-            const firstTwoCharacters = beforePipeData.slice(0, 2);
-            const restCharacters = beforePipeData.slice(2);
-            const firstValid = firstTwoCharacters.match(/^[A-Z0-9_.]+$/);
-            const restValid = restCharacters.match(/^[0-9_.]+$/);
-            if (firstValid && restValid) {
-              if (restCharacters.length === 8) {
-                await setBarcodeDetails({
-                  type: 'document',
-                  barcodeData: data,
-                  company: company,
-                });
-                barcodeData = {type: 'document', barcodeData: data};
-                goBack();
-              } else {
-                setBarcodeDetails();
-                Snackbar.show({
-                  text: string.Invalid_barcode,
-                  duration: Snackbar.LENGTH_LONG,
-                });
-              }
-            } else {
-              setBarcodeDetails();
-              Snackbar.show({
-                text: string.Invalid_barcode,
-                duration: Snackbar.LENGTH_LONG,
-              });
-              // Alert.alert('Invalid Code');
-            }
-          }
+          // if (beforePipeData[0] === 'D') {
+          //   console.log('dossier');
+          //   const beforePipeDataWithoutD = beforePipeData.slice(1);
+          //   console.log(
+          //     '🚀 ~ file: barcodeScanner.js ~ line 69 ~ BarcodeScanner ~ beforePipeDataWithoutD',
+          //     beforePipeDataWithoutD,
+          //   );
+          //   const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
+          //   console.log(
+          //     '🚀 ~ file: barcodeScanner.js ~ line 76 ~ BarcodeScanner ~ isAllNumeric',
+          //     isAllNumeric,
+          //   );
+          //   if (isAllNumeric) {
+          //     if (beforePipeData.length <= 7) {
+          //       isDossier = true;
+          //       await setBarcodeDetails({
+          //         type: 'dossier',
+          //         barcodeData: data,
+          //         company: company,
+          //       });
+          //       barcodeData = {type: 'dossier', barcodeData: data};
+          //       goBack();
+          //       return true;
+          //     }
+          //   }
+          // }
+
+          // if (!isDossier) {
+          //   console.log('not dossier');
+          //   const firstTwoCharacters = beforePipeData.slice(0, 2);
+          //   const restCharacters = beforePipeData.slice(2);
+          //   const firstValid = firstTwoCharacters.match(/^[A-Z0-9_.]+$/);
+          //   const restValid = restCharacters.match(/^[0-9_.]+$/);
+          //   if (firstValid && restValid) {
+          //     if (restCharacters.length === 8) {
+          //       await setBarcodeDetails({
+          //         type: 'document',
+          //         barcodeData: data,
+          //         company: company,
+          //       });
+          //       barcodeData = {type: 'document', barcodeData: data};
+          //       goBack();
+          //     } else {
+          //       setBarcodeDetails();
+          //       Snackbar.show({
+          //         text: string.Invalid_barcode,
+          //         duration: Snackbar.LENGTH_LONG,
+          //       });
+          //     }
+          //   } else {
+          //     setBarcodeDetails();
+          //     Snackbar.show({
+          //       text: string.Invalid_barcode,
+          //       duration: Snackbar.LENGTH_LONG,
+          //     });
+          //     // Alert.alert('Invalid Code');
+          //   }
+          // }
           console.log(
             '🚀 ~ file: barcodeScanner.js ~ line 75 ~ BarcodeScanner ~ barcodeData',
             barcodeData,

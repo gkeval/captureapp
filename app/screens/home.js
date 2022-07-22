@@ -132,13 +132,14 @@ const Home = () => {
 
   useEffect(() => {
     // const obj = {
-    //   startIdentifier: 'pp',
-    //   companyName: 'Cat Solutions',
-    //   companyAbbreviation: 'CAT',
-    //   suffix: 'CT',
-    //   employeeInitials: 'abc',
-    //   key: 'abcd',
-    //   secret: 'efgh',
+    //   startIdentifier: 'PPCaptureApp',
+    //   companyName: 'ProfitPlus',
+    //   companyAbbreviation: 'PP+',
+    //   suffix: 'PP',
+    //   employeeInitials: 'FDG',
+    //   key: '5OWQTEDH7POT5N2HF3DI',
+    //   secret: 'MDk3dGw1Y3o0eTh5WDFtbWdwQldaQUVkZUI2bEg3amVNQ2h3Y0lYbkFsZWta',
+    //   s3Server: 'fra1.digitaloceanspaces.com',
     // };
     // const array = [obj];
     // AsyncStorage.setItem('companyList', JSON.stringify(array));

@@ -43,8 +43,9 @@ const QRScanner = () => {
       companyAbbreviation: companyData[2],
       suffix: companyData[3],
       employeeInitials: companyData[4],
-      key: base64.encode(companyData[5]),
-      secret: base64.encode(companyData[6]),
+      key: companyData[5],
+      secret: companyData[6],
+      s3Server: companyData[7],
     };
 
     if (companyObject.startIdentifier !== 'PPCaptureApp') {

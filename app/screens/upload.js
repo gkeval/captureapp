@@ -110,15 +110,23 @@ const UploadScreen = () => {
     const currentDateAndTime = moment().format('YYYYMMDD_HHmmss');
 
     let optionalCharacter = '';
-    if (uploadPath?.afterPipeData) {
-      uploadPath?.afterPipeData.length === 3
-        ? (optionalCharacter = `_WF_${uploadPath?.afterPipeData[2]}`)
-        : (optionalCharacter = '');
+    if (uploadPath?.afterSecondPipeData) {
+      optionalCharacter = `_type_${uploadPath?.afterSecondPipeData}`;
+      // uploadPath?.afterPipeData.length === 3
+      //   ? (optionalCharacter = `_WF_${uploadPath?.afterPipeData[2]}`)
+      //   : (optionalCharacter = '');
+    } else {
+      optionalCharacter = '';
     }
 
     const uploadFile = async element => {
-      const fileNameOriginal = element.node.image.filename;
-      const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
+      const fileNameOriginal = element.node.image.filename
+        .replace('.jpg', '')
+        .replace('.jpeg', '')
+        .replace('.mp4', '');
+
+      const fileExtension = '.' + element.node.image.filename.split('.').pop();
+      const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}${fileExtension}`;
 
       const optionsUpload = {
         url: `https://${config.bucket}.${config.awsUrl}`,
@@ -351,11 +359,14 @@ const UploadScreen = () => {
         // );
 
         if (!element.isUploaded) {
-          const fileNameOriginal = element.node.image.filename;
-          // .replace('.jpg', '')
-          // .replace('.jpeg', '')
-          // .replace('.mp4', '');
-          const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}`;
+          const fileNameOriginal = element.node.image.filename
+            .replace('.jpg', '')
+            .replace('.jpeg', '')
+            .replace('.mp4', '');
+
+          const fileExtension =
+            '.' + element.node.image.filename.split('.').pop();
+          const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}${fileExtension}`;
           const file = {
             // `uri` can also be a file system path (i.e. file://)
             uri: element.node.image.uri,
@@ -804,7 +815,12 @@ const UploadScreen = () => {
     );
   };
 
-  const prepareDocumentPath = (barcodeBeforePipe, company, afterPipeData) => {
+  const prepareDocumentPath = (
+    barcodeBeforePipe,
+    company,
+    afterPipeData,
+    afterSecondPipeData,
+  ) => {
     const companyAbbreviation = company?.companyAbbreviation;
     const firstTwoCharacters = barcodeBeforePipe.substring(0, 2);
 
@@ -814,12 +830,12 @@ const UploadScreen = () => {
 
     const path = `${firstTwoCharacters}/${year}/${remainingNumber}/`;
 
-    if (afterPipeData) {
+    if (afterSecondPipeData) {
       return {
         companyAbbreviation,
         path,
         company,
-        afterPipeData,
+        afterSecondPipeData,
       };
     } else {
       return {
@@ -830,19 +846,24 @@ const UploadScreen = () => {
     }
   };
 
-  const prepareDossierPath = (barcodeBeforePipe, company, afterPipeData) => {
+  const prepareDossierPath = (
+    barcodeBeforePipe,
+    company,
+    afterPipeData,
+    afterSecondPipeData,
+  ) => {
     const companyAbbreviation = company?.companyAbbreviation;
 
     const firstCharacter = 'D';
 
     const path = `${firstCharacter}/${barcodeBeforePipe}/`;
 
-    if (afterPipeData) {
+    if (afterSecondPipeData) {
       return {
         companyAbbreviation,
         path,
         company,
-        afterPipeData,
+        afterSecondPipeData,
       };
     } else {
       return {
@@ -874,6 +895,7 @@ const UploadScreen = () => {
   const barcodePath = () => {
     const beforePipeData = barcodeDetails?.barcodeData.split('|')[0];
     const afterPipeData = barcodeDetails?.barcodeData.split('|')[1];
+    const afterSecondPipeData = barcodeDetails?.barcodeData.split('|')[2];
 
     const uploadPath =
       barcodeDetails.type === 'document'
@@ -881,11 +903,13 @@ const UploadScreen = () => {
             beforePipeData,
             barcodeDetails?.company,
             afterPipeData,
+            afterSecondPipeData,
           )
         : prepareDossierPath(
             beforePipeData,
             barcodeDetails?.company,
             afterPipeData,
+            afterSecondPipeData,
           );
     return uploadPath;
   };
