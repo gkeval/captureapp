@@ -140,8 +140,21 @@ const Home = () => {
     //   key: '5OWQTEDH7POT5N2HF3DI',
     //   secret: 'MDk3dGw1Y3o0eTh5WDFtbWdwQldaQUVkZUI2bEg3amVNQ2h3Y0lYbkFsZWta',
     //   s3Server: 'fra1.digitaloceanspaces.com',
+    //   bucket: 'profitplus',
+    //   region: 'fra1',
     // };
-    // const array = [obj];
+    // const obj2 = {
+    //   startIdentifier: 'PPCaptureApp',
+    //   companyName: 'CAT-Solutions',
+    //   companyAbbreviation: 'CAT',
+    //   suffix: 'CT',
+    //   employeeInitials: 'FDG',
+    //   key: '5OWQTEDH7POT5N2HF3DI',
+    //   secret: 'MDk3dGw1Y3o0eTh5WDFtbWdwQldaQUVkZUI2bEg3amVNQ2h3Y0lYbkFsZWta',
+    //   s3Server: 'fra1.digitaloceanspaces.com',
+    //   region: 'fra1',
+    // };
+    // const array = [obj, obj2];
     // AsyncStorage.setItem('companyList', JSON.stringify(array));
     // console.log(images);
   }, [images]);

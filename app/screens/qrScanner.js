@@ -46,7 +46,23 @@ const QRScanner = () => {
       key: companyData[5],
       secret: companyData[6],
       s3Server: companyData[7],
+      bucket: companyData[8],
+      region: companyData[9],
     };
+
+    for (let key in companyObject) {
+      if (
+        companyObject[key] === undefined ||
+        !companyObject[key] ||
+        companyObject[key] === ''
+      ) {
+        Snackbar.show({
+          text: string.Invalid_QR_Code,
+          duration: Snackbar.LENGTH_SHORT,
+        });
+        return;
+      }
+    }
 
     if (companyObject.startIdentifier !== 'PPCaptureApp') {
       Snackbar.show({

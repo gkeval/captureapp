@@ -30,8 +30,8 @@ import {RNS3} from '../sdk/RNS3/src/RNS3';
 import {S3} from '@aws-sdk/client-s3';
 import {CreateBucketCommand} from '@aws-sdk/client-s3';
 import moment from 'moment';
-import base64 from 'react-native-base64';
-import config from '../config/config';
+import base64, {decode} from 'react-native-base64';
+// import config from '../config/config';
 import UploadModal from '../components/UploadModal';
 import Snackbar from 'react-native-snackbar';
 import {TapGestureHandler} from 'react-native-gesture-handler';
@@ -54,6 +54,7 @@ const UploadScreen = () => {
     React.useContext(AppContext);
   let barcodeTextInputNonState = React.useRef(null);
   let selectedCompanyNonState = React.useRef(null);
+  let selectedCompanyNonStateForUpload = React.useRef(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -62,6 +63,7 @@ const UploadScreen = () => {
   const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [networkSpeed, setNetworkSpeed] = useState(0);
+  const [textFieldEnable, setTextFieldEnable] = useState(true);
 
   // useEffect(() => {
 
@@ -74,6 +76,41 @@ const UploadScreen = () => {
     //   setIsSuccess(true);
     // }
   }, [selectedImagesArray]);
+
+  useEffect(() => {
+    if (isUploading) setTextFieldEnable(false);
+  }, [isUploading]);
+
+  const constructConfig = async company => {
+    let finalSecret = null;
+    try {
+      const decodedSecret = await base64.decode(company?.secret);
+      finalSecret = decodedSecret.slice(1, -1);
+    } catch (error) {
+      console.error('Error', 'Invalid secret key');
+      // Alert.alert('Error', 'Invalid secret key');
+      return null;
+    }
+    if (
+      !finalSecret ||
+      !company?.bucket ||
+      !company?.key ||
+      !company?.s3Server ||
+      !company?.region
+    ) {
+      console.error('Error', 'Missing details');
+      // Alert.alert('Error', 'Missing details');
+      return null;
+    }
+    const config = {
+      bucket: company?.bucket,
+      region: company?.region,
+      accessKey: company?.key,
+      secretKey: finalSecret,
+      awsUrl: company?.s3Server,
+    };
+    return config;
+  };
 
   const uploadImages = async uploadPath => {
     setIsUploading(true);
@@ -88,6 +125,13 @@ const UploadScreen = () => {
       '🚀 ~ file: upload.js ~ line 257 ~ BottomComp ~ uploadPath',
       uploadPath,
     );
+    const config = await constructConfig(uploadPath?.company);
+    if (!config) {
+      setIsUploading(false);
+      setIsFailed(true);
+      return;
+    }
+
     setIsVisible(true);
     // try {
     //   const s3Client = new S3({
@@ -126,7 +170,7 @@ const UploadScreen = () => {
         .replace('.mp4', '');
 
       const fileExtension = '.' + element.node.image.filename.split('.').pop();
-      const fileName = `${currentDateAndTime}_${uploadPath.company.employeeInitials.toLowerCase()}_${fileNameOriginal}${optionalCharacter}${fileExtension}`;
+      const fileName = `${currentDateAndTime}_${uploadPath?.company?.employeeInitials?.toLowerCase()}_${fileNameOriginal}${optionalCharacter}${fileExtension}`;
 
       const optionsUpload = {
         url: `https://${config.bucket}.${config.awsUrl}`,
@@ -258,49 +302,58 @@ const UploadScreen = () => {
       });
     };
 
+    const uploadFunc = async files => {
+      const uploadIds = await Promise.all(
+        files.map(item => {
+          if (!item.isUploaded) {
+            return uploadFile(item);
+          }
+        }),
+      );
+      const uploadStatus = Promise.all(
+        uploadIds.map(uploadId => listenForUploads(uploadId)),
+      );
+      RNBackgroundUpload.canSuspendIfBackground();
+      const uploadStatusResolved = await uploadStatus;
+      const isFinished = uploadStatusResolved.every(status => status === true);
+      return isFinished;
+    };
+
+    const uploadFinished = () => {
+      setIsUploading(false);
+      setIsSuccess(true);
+      AppState.currentState === 'background' &&
+        PushNotification.localNotification({
+          id: '1',
+          channelId: 'progress',
+          title: string.Successfully_uploaded,
+          // message: 'Uploaded successfully',
+          smallIcon: 'ic_launcher',
+        });
+      RNBackgroundUpload.canSuspendIfBackground();
+    };
+
     const uploadManyFilesThenPOST = async files => {
       try {
         setIsUploading(true);
-        const uploadIds = await Promise.all(
-          files.map(item => {
-            if (!item.isUploaded) {
-              return uploadFile(item);
-            }
-          }),
-        );
-        console.log(
-          '🚀 ~ file: upload.js ~ line 234 ~ uploadManyFilesThenPOST ~ uploadIds',
-          uploadIds,
-        );
-        const uploadStatus = Promise.all(
-          uploadIds.map(uploadId => listenForUploads(uploadId)),
-        );
-        RNBackgroundUpload.canSuspendIfBackground();
-        const uploadStatusResolved = await uploadStatus;
-        console.log(
-          '🚀 ~ file: upload.js ~ line 227 ~ uploadManyFilesThenPOST ~ uploadIds',
-          uploadStatusResolved,
-        );
-        const isFinished = uploadStatusResolved.every(
-          status => status === true,
-        );
-        console.log(
-          '🚀 ~ file: upload.js ~ line 230 ~ uploadManyFilesThenPOST ~ isFinished',
-          isFinished,
-          isTaskRunnning,
-        );
+        // const uploadIds = await Promise.all(
+        //   files.map(item => {
+        //     if (!item.isUploaded) {
+        //       return uploadFile(item);
+        //     }
+        //   }),
+        // );
+        // const uploadStatus = Promise.all(
+        //   uploadIds.map(uploadId => listenForUploads(uploadId)),
+        // );
+        // RNBackgroundUpload.canSuspendIfBackground();
+        // const uploadStatusResolved = await uploadStatus;
+        // const isFinished = uploadStatusResolved.every(
+        //   status => status === true,
+        // );
+        const isFinished = await uploadFunc(files);
         if (isFinished) {
-          setIsUploading(false);
-          setIsSuccess(true);
-          AppState.currentState === 'background' &&
-            PushNotification.localNotification({
-              id: '1',
-              channelId: 'progress',
-              title: string.Successfully_uploaded,
-              // message: 'Uploaded successfully',
-              smallIcon: 'ic_launcher',
-            });
-          RNBackgroundUpload.canSuspendIfBackground();
+          uploadFinished();
         } else {
           setIsFailed(true);
           setIsSuccess(false);
@@ -315,6 +368,91 @@ const UploadScreen = () => {
           RNBackgroundUpload.canSuspendIfBackground();
           return false;
         }
+        //  else {
+        //   if (AppState.currentState === 'background') {
+        //     setIsFailed(true);
+        //     setIsSuccess(false);
+        //     PushNotification.localNotification({
+        //       id: '1',
+        //       channelId: 'progress',
+        //       title: string.Upload_Failed,
+        //       message: string.Try_Again,
+        //       smallIcon: 'ic_launcher',
+        //     });
+        //     RNBackgroundUpload.canSuspendIfBackground();
+        //     return false;
+        //   } else {
+        //     setIsUploading(true);
+        //     const isFinished = await new Promise(function (resolve, reject) {
+        //       setTimeout(async () => {
+        //         try {
+        //           Alert.alert('1st');
+        //           const isFinished = await uploadFunc(files);
+        //           if (isFinished) {
+        //             resolve(true);
+        //           } else {
+        //             reject(false);
+        //           }
+        //         } catch (error) {
+        //           reject(false);
+        //         }
+        //       }, 5000);
+        //     });
+        //     if (isFinished) {
+        //       uploadFinished();
+        //     } else {
+        //       if (AppState.currentState === 'active') {
+        //         const isFinished2 = await new Promise(function (
+        //           resolve,
+        //           reject,
+        //         ) {
+        //           setTimeout(async () => {
+        //             try {
+        //               Alert.alert('2nd');
+        //               const isFinished = await uploadFunc(files);
+        //               if (isFinished) {
+        //                 resolve(true);
+        //               } else {
+        //                 reject(false);
+        //               }
+        //             } catch (error) {
+        //               reject(false);
+        //             }
+        //           }, 15000);
+        //         });
+
+        //         if (isFinished2) {
+        //           uploadFinished();
+        //         } else {
+        //           setIsFailed(true);
+        //           setIsSuccess(false);
+        //           PushNotification.localNotification({
+        //             id: '1',
+        //             channelId: 'progress',
+        //             title: string.Upload_Failed,
+        //             message: string.Try_Again,
+        //             smallIcon: 'ic_launcher',
+        //           });
+        //           RNBackgroundUpload.canSuspendIfBackground();
+        //           return false;
+        //         }
+        //       } else {
+        //         setIsFailed(true);
+        //         setIsSuccess(false);
+        //         PushNotification.localNotification({
+        //           id: '1',
+        //           channelId: 'progress',
+        //           title: string.Upload_Failed,
+        //           message: string.Try_Again,
+        //           smallIcon: 'ic_launcher',
+        //         });
+        //         RNBackgroundUpload.canSuspendIfBackground();
+        //         return false;
+        //       }
+        //     }
+        //     RNBackgroundUpload.canSuspendIfBackground();
+        //   }
+        // }
       } catch (error) {
         AppState.currentState === 'background' &&
           PushNotification.localNotification({
@@ -600,6 +738,7 @@ const UploadScreen = () => {
   const EnterBarcodeContainer = ({
     isScanBarcodeSelected,
     setIsScanBarcodeSelected,
+    textFieldEnable,
   }) => {
     const [companyList, setCompanyList] = useState([]);
     const [barcodeTextInput, setBarcodeTextInput] = useState('');
@@ -611,12 +750,12 @@ const UploadScreen = () => {
     const textInputRef = React.useRef(null);
 
     useEffect(() => {
-      if (!isScanBarcodeSelected && companyList.length > 0) {
+      if (!isScanBarcodeSelected && companyList.length > 0 && textFieldEnable) {
         setIsEditable(true);
       } else {
         setIsEditable(false);
       }
-    }, [isScanBarcodeSelected, companyList]);
+    }, [isScanBarcodeSelected, companyList, textFieldEnable]);
 
     const getCompanyList = async () => {
       setIsCompanyListLoading(true);
@@ -923,11 +1062,11 @@ const UploadScreen = () => {
     const uploadPath = !isDossier
       ? prepareDocumentPath(
           barcodeTextInputNonState.current,
-          selectedCompanyNonState.current,
+          selectedCompanyNonStateForUpload.current,
         )
       : prepareDossierPath(
           barcodeTextInputNonState.current,
-          selectedCompanyNonState.current,
+          selectedCompanyNonStateForUpload.current,
         );
     return uploadPath;
   };
@@ -976,6 +1115,8 @@ const UploadScreen = () => {
         <TouchableOpacity
           style={[styles.bottomButton]}
           onPress={() => {
+            selectedCompanyNonStateForUpload.current =
+              selectedCompanyNonState.current;
             // uploadImages(selectedImagesArray);
             if (isScanBarcodeSelected) {
               if (barcodeDetails) {
@@ -991,7 +1132,7 @@ const UploadScreen = () => {
               }
             } else {
               if (barcodeTextInputNonState.current) {
-                if (selectedCompanyNonState.current?.suffix) {
+                if (selectedCompanyNonStateForUpload.current?.suffix) {
                   const isAllNumber =
                     barcodeTextInputNonState.current.match(/^\d+$/);
                   console.log(
@@ -1046,6 +1187,7 @@ const UploadScreen = () => {
           <EnterBarcodeContainer
             isScanBarcodeSelected={isScanBarcodeSelected}
             setIsScanBarcodeSelected={setIsScanBarcodeSelected}
+            textFieldEnable={textFieldEnable}
           />
           {/* </ScrollView> */}
           {/* </KeyboardAvoidingView> */}
@@ -1064,7 +1206,7 @@ const UploadScreen = () => {
             channelId: 'progress',
             title: string.Upload_Failed,
             message: string.Try_Again,
-            smallIcon: 'ic_launcher',
+            smallIcon: 'ic_notification',
           });
       }
     }
@@ -1076,7 +1218,7 @@ const UploadScreen = () => {
             channelId: 'progress',
             title: string.Successfully_uploaded,
             message: string.Successfully_uploaded,
-            smallIcon: 'ic_launcher',
+            smallIcon: 'ic_notification',
           });
       }
     }

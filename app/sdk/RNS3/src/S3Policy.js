@@ -6,7 +6,7 @@ const CryptoJS = require('crypto-js');
 const Buffer = global.Buffer || require('buffer').Buffer;
 const {dateToString} = require('./DateUtils');
 
-const FIVE_MINUTES = 30 * (60 * 1000);
+const FIVE_MINUTES = 60 * (60 * 1000);
 
 const AWS_ACL = 'public-read';
 const AWS_SERVICE_NAME = 's3';

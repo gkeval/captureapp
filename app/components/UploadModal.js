@@ -43,8 +43,8 @@ const UploadModal = ({
     var seconds = Math.ceil(divisor_for_seconds);
 
     let obj = '';
-    if (hours) obj += hours + '' + string.hour;
-    if (minutes) obj += minutes + ' ' + string.min;
+    if (hours) obj += hours + '' + string.hour + ' ';
+    if (minutes) obj += minutes + ' ' + string.min + ' ';
     if (seconds) obj += seconds + ' ' + string.sec;
     return obj;
   }
