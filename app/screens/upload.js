@@ -45,6 +45,19 @@ import BackgroundTimer from 'react-native-background-timer';
 let isRunning = true;
 let isTaskRunnning = 0;
 
+function convertXmlToJson(xmlString) {
+  const jsonData = {};
+  for (const result of xmlString.matchAll(
+    /(?:<(\w*)(?:\s[^>]*)*>)((?:(?!<\1).)*)(?:<\/\1>)|<(\w*)(?:\s*)*\/>/gm,
+  )) {
+    const key = result[1] || result[3];
+    const value = result[2] && convertXmlToJson(result[2]); //recusrion
+    jsonData[key] =
+      (value && Object.keys(value).length ? value : result[2]) || null;
+  }
+  return jsonData;
+}
+
 const UploadScreen = () => {
   //   const [barcodeDetails, setBarcodeDetails] = useState(false);
   const {barcodeDetails, setBarcodeDetails, string, selectedLanguage} =
@@ -64,6 +77,7 @@ const UploadScreen = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [networkSpeed, setNetworkSpeed] = useState(0);
   const [textFieldEnable, setTextFieldEnable] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
 
   // useEffect(() => {
 
@@ -88,6 +102,7 @@ const UploadScreen = () => {
       finalSecret = decodedSecret.slice(1, -1);
     } catch (error) {
       console.error('Error', 'Invalid secret key');
+      setErrorMessage('Invalid secret key');
       // Alert.alert('Error', 'Invalid secret key');
       return null;
     }
@@ -98,7 +113,8 @@ const UploadScreen = () => {
       !company?.s3Server ||
       !company?.region
     ) {
-      console.error('Error', 'Missing details');
+      console.error('Error', 'Missing credentials');
+      setErrorMessage('Missing credentials');
       // Alert.alert('Error', 'Missing details');
       return null;
     }
@@ -114,6 +130,7 @@ const UploadScreen = () => {
 
   const uploadImages = async uploadPath => {
     setIsUploading(true);
+    // setErrorMessage('');
     console.log(
       '🚀 ~ file: upload.js ~ line 339 ~ UploadScreen ~ parseInt(parseInt(totalFileSizeState) / 1000)',
       parseInt(totalFileSizeState),
@@ -126,13 +143,18 @@ const UploadScreen = () => {
       uploadPath,
     );
     const config = await constructConfig(uploadPath?.company);
+    console.log(
+      '🚀 ~ file: upload.js ~ line 146 ~ //useEffect ~ config',
+      config,
+    );
+    setIsVisible(true);
     if (!config) {
       setIsUploading(false);
       setIsFailed(true);
+      setIsSuccess(false);
       return;
     }
 
-    setIsVisible(true);
     // try {
     //   const s3Client = new S3({
     //     endpoint: {hostname: 'sfo3.digitaloceanspaces.com'},
@@ -282,6 +304,16 @@ const UploadScreen = () => {
               resolve(true);
               cleanUp();
             } else {
+              const json = convertXmlToJson(response?.responseBody);
+              if (Object.keys(json).length !== 0) {
+                console.log(
+                  '🚀 ~ file: upload.js ~ line 546 ~ result ~ json',
+                  json,
+                );
+                setErrorMessage(json.Error.Code);
+              } else {
+                setErrorMessage('unknown');
+              }
               console.error(response);
               reject(false);
               cleanUp();
@@ -454,7 +486,22 @@ const UploadScreen = () => {
         //   }
         // }
       } catch (error) {
-        AppState.currentState === 'background' &&
+        console.log(
+          '🚀 ~ file: upload.js ~ line 489 ~ //useEffect ~ error',
+          error,
+        );
+        if (error && error !== 'cancelled') {
+          setErrorMessage(error?.error);
+        } else {
+          setErrorMessage('');
+        }
+        console.error(error);
+        console.log(
+          '🚀 ~ file: upload.js ~ line 470 ~ //useEffect ~ error',
+          error,
+        );
+        // Alert.alert(error.message);
+        if (AppState.currentState === 'background') {
           PushNotification.localNotification({
             id: '1',
             channelId: 'progress',
@@ -462,6 +509,7 @@ const UploadScreen = () => {
             message: string.Try_Again,
             smallIcon: 'ic_launcher',
           });
+        }
         let selectedImagesArrayLocal = null;
         setSelectedImagesArray(array => {
           selectedImagesArrayLocal = array;
@@ -526,9 +574,13 @@ const UploadScreen = () => {
           };
 
           const upload = async () => {
-            const result = await RNS3.put(file, options);
+            const result = await RNS3.put(file, options).catch(error => {
+              // alert(error?.text);
+              console.log('eajfne error', error);
+              throw new Error(error?.text);
+            });
             // [isFailed && !isSuccess ? 'abort' : 'progress'](r => r)
-            if (result.status === 201) {
+            if (result?.status === 201) {
               // const selectedImagesNew = selectedImagesArray;
               // selectedImagesNew[index].isUploaded = true;
               setSelectedImagesArray(selectedImagesArray =>
@@ -546,38 +598,75 @@ const UploadScreen = () => {
               return true;
               // throw new Error('Failed to upload image to S3');
             }
-            if (result.status !== 201) {
+            if (result?.status !== 201 || !result?.status) {
+              // setErrorMessage(result?.text);
+              console.log(result);
               // return false;
               // setIsFailed(true);
               // setIsSuccess(false);
               // console.log(result.body, 'ewewewe');
-              throw new Error('Failed to upload image to S3');
+              // throw new Error('Failed to upload image to S3');
+              // setErrorMessage(result?.text);
+              const json = convertXmlToJson(result?.text);
+              if (Object.keys(json).length !== 0) {
+                console.log(
+                  '🚀 ~ file: upload.js ~ line 546 ~ result ~ json',
+                  json,
+                );
+                if (json?.Error?.Code === 'AccessDenied') {
+                  setErrorMessage(json.Error.Code);
+                  isRunning = false;
+                  setIsUploading(false);
+                  setIsSuccess(false);
+                  setTimeout(() => {
+                    setIsFailed(true);
+                  }, 500);
+                  breakNeeded = true;
+                  return;
+                }
+
+                throw new Error(json.Error.Code);
+              } else {
+                if (result?.text.match('Failed to connect')) {
+                  setErrorMessage(result?.text);
+                  isRunning = false;
+                  setIsUploading(false);
+                  setIsSuccess(false);
+                  setTimeout(() => {
+                    setIsFailed(true);
+                  }, 500);
+                  breakNeeded = true;
+                  return;
+                }
+                throw new Error(result?.text);
+              }
             }
           };
 
           try {
             await upload();
           } catch (e) {
-            console.log(e);
+            // setErrorMessage(e?.message || e?.text || 'm');
+            // Alert.alert(e?.message || e?.text || 'm');
+            console.log(e?.message);
             numOfFailes++;
             if (numOfFailes === 1) {
-              const promise1 = await new Promise(function (resolve, reject) {
+              const promise1 = await new Promise((resolve, reject) => {
                 setTimeout(async () => {
                   // alert('1st try');
                   try {
                     const result = await upload();
                   } catch (error2) {
                     // if (numOfFailes === 2) {
-                    const promise2 = await new Promise(function (
-                      resolve,
-                      reject,
-                    ) {
+                    const promise2 = await new Promise((resolve, reject) => {
                       setTimeout(async () => {
                         try {
                           // alert('2nd try');
                           const result = await upload();
                           resolve(result);
                         } catch (error) {
+                          setErrorMessage(error?.message);
+                          // setErrorMessage(error?.text);
                           // if (numOfFailes > 2) {
                           isRunning = false;
                           setIsUploading(false);
@@ -1077,7 +1166,7 @@ const UploadScreen = () => {
       const beforePipeDataWithoutD = finalText.slice(1);
       const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
       if (isAllNumeric) {
-        if (finalText.length < 7) {
+        if (finalText.length <= 7) {
           return true;
         } else {
           isNotDossier = false;
@@ -1227,6 +1316,7 @@ const UploadScreen = () => {
   const OnCloseHandler = () => {
     if (isSuccess) return goBack();
     if (isFailed && !isSuccess) {
+      setErrorMessage('');
       setIsSuccess(false);
       setIsFailed(false);
       // setTimeout(() => {
@@ -1268,6 +1358,7 @@ const UploadScreen = () => {
         selectedImagesArray={selectedImagesArray}
         isUploading={isUploading}
         networkSpeed={networkSpeed}
+        errorMessage={errorMessage}
       />
       <View style={styles.topComponent} />
       <DetailContainer />

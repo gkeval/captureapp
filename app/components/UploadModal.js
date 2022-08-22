@@ -23,6 +23,7 @@ const UploadModal = ({
   failed = false,
   isUploading,
   networkSpeed,
+  errorMessage,
 }) => {
   const {selectedImagesArray, string} = React.useContext(AppContext);
   const [completedFiles, setCompletedFiles] = useState(0);
@@ -155,6 +156,11 @@ const UploadModal = ({
                   source={require('../assets/images/failed.png')}
                 />
                 <Text style={styles.menuItemText}>{string.Upload_Failed}</Text>
+                {errorMessage !== '' && (
+                  <Text style={styles.errorMessage}>
+                    Error: {errorMessage?.toString()}
+                  </Text>
+                )}
                 <TouchableOpacity style={styles.bottomButton} onPress={goBack}>
                   <Text style={styles.buttonText}>
                     {string.Clear_selection_and_back_to_the_gallery}

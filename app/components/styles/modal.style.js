@@ -63,5 +63,11 @@ const styles = StyleSheet.create({
     tintColor: '#9ecc9b',
     marginBottom:10
   },
+  errorMessage: {
+    marginTop: 10,
+    color: Colors.Black,
+    textAlign: 'center',
+    paddingHorizontal: 20,
+  },
 });
 export default styles;
