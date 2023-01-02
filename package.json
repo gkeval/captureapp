@@ -8,7 +8,9 @@
     "start": "react-native start",
     "test": "jest",
     "lint": "eslint .",
-    "pod": "cd ios && pod install && cd .."
+    "postinstall": "patch-package",
+    "pod": "cd ios && pod install && cd ..",
+    "podm1": "cd ios && arch -x86_64 pod install && cd .."
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.118.0",
@@ -20,6 +22,8 @@
     "babel-plugin-module-resolver": "^4.1.0",
     "fbjs": "^3.0.4",
     "moment": "^2.29.3",
+    "patch-package": "^6.5.0",
+    "postinstall-postinstall": "^2.1.0",
     "react": "17.0.2",
     "react-native": "0.68.2",
     "react-native-aws3": "^0.0.9",
