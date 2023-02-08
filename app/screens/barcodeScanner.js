@@ -362,20 +362,49 @@ const BarcodeScanner = () => {
   };
 
   return hasCameraPermission ? (
-    <QRCodeScanner
-      cameraStyle={{height: height, width: width}}
-      reactivate={true}
-      reactivateTimeout={4000}
-      onRead={onSuccess}
-      flashMode={RNCamera.Constants.FlashMode.auto}
-      showMarker={true}
-      markerStyle={{
-        marginTop: -80,
-        height: 140,
-        width: width * 0.7,
-        borderColor: colors.White,
-      }}
-    />
+    <View>
+      <TouchableOpacity
+        style={{
+          position: 'absolute',
+          top: 12,
+          left: 12,
+          height: width * 0.11,
+          width: width * 0.11,
+          zIndex: 1,
+          backgroundColor: 'white',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 4,
+        }}
+        onPress={() => {
+          goBack();
+        }}>
+        <Image
+          style={{
+            resizeMode: 'contain',
+            width: width * 0.1,
+            height: height * 0.1,
+            tintColor: colors.Primary,
+          }}
+          source={require('../assets/images/arrow_back_FILL0_wght400_GRAD0_opsz48.png')}
+        />
+      </TouchableOpacity>
+
+      <QRCodeScanner
+        cameraStyle={{height: height, width: width}}
+        reactivate={true}
+        reactivateTimeout={4000}
+        onRead={onSuccess}
+        flashMode={RNCamera.Constants.FlashMode.auto}
+        showMarker={true}
+        markerStyle={{
+          marginTop: -80,
+          height: 140,
+          width: width * 0.7,
+          borderColor: colors.White,
+        }}
+      />
+    </View>
   ) : (
     <NoCameraPermission />
   );

@@ -25,7 +25,7 @@ import {
   RESULTS,
   openSettings,
 } from 'react-native-permissions';
-import {goBack} from '../utils/navigationUtils';
+import {goBack, navigateAndSimpleReset} from '../utils/navigationUtils';
 import colors from '../theme/colors';
 import base64 from 'react-native-base64';
 import {AppContext} from '../context/appContextProvider';
@@ -88,7 +88,8 @@ const QRScanner = () => {
               'companyList',
               JSON.stringify(companyListArray),
             );
-            goBack();
+            // goBack();
+            navigateAndSimpleReset('Home');
           } else {
             Snackbar.show({
               text: string.Max_10_companies_can_be_added,
@@ -110,7 +111,8 @@ const QRScanner = () => {
           'companyList',
           JSON.stringify(companyListArray),
         );
-        goBack();
+        // goBack();
+        navigateAndSimpleReset('Home');
       }
 
       console.log(companyList);
@@ -252,15 +254,43 @@ const QRScanner = () => {
   };
 
   return hasCameraPermission ? (
-    <QRCodeScanner
-      cameraStyle={{height: height, width: width}}
-      reactivate={true}
-      reactivateTimeout={4000}
-      onRead={onSuccess}
-      flashMode={RNCamera.Constants.FlashMode.auto}
-      showMarker={true}
-      markerStyle={{marginTop: -80, borderColor: colors.White}}
-    />
+    <View>
+      <TouchableOpacity
+        style={{
+          position: 'absolute',
+          top: 12,
+          left: 12,
+          height: width * 0.11,
+          width: width * 0.11,
+          zIndex: 1,
+          backgroundColor: 'white',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 4,
+        }}
+        onPress={() => {
+          goBack();
+        }}>
+        <Image
+          style={{
+            resizeMode: 'contain',
+            width: width * 0.1,
+            height: height * 0.1,
+            tintColor: colors.Primary,
+          }}
+          source={require('../assets/images/arrow_back_FILL0_wght400_GRAD0_opsz48.png')}
+        />
+      </TouchableOpacity>
+      <QRCodeScanner
+        cameraStyle={{height: height, width: width}}
+        reactivate={true}
+        reactivateTimeout={4000}
+        onRead={onSuccess}
+        flashMode={RNCamera.Constants.FlashMode.auto}
+        showMarker={true}
+        markerStyle={{marginTop: -80, borderColor: colors.White}}
+      />
+    </View>
   ) : (
     <NoCameraPermission />
   );
