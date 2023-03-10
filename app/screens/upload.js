@@ -27,8 +27,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import {AppContext} from '../context/appContextProvider';
 import {RNS3} from '../sdk/RNS3/src/RNS3';
-import {S3} from '@aws-sdk/client-s3';
-import {CreateBucketCommand} from '@aws-sdk/client-s3';
 import moment from 'moment';
 import base64, {decode} from 'react-native-base64';
 // import config from '../config/config';
@@ -39,8 +37,6 @@ import PushNotification from 'react-native-push-notification';
 // import UploadManager from 'react-native-upload-manager';
 import RNBackgroundUpload from 'react-native-background-upload';
 import {S3Policy} from '../sdk/RNS3/src/S3Policy';
-import RNFetchBlob from 'rn-fetch-blob';
-import BackgroundTimer from 'react-native-background-timer';
 
 let isRunning = true;
 let isTaskRunnning = 0;
