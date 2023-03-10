@@ -51,7 +51,6 @@ const UploadModal = ({
   }
 
   useEffect(() => {
-    // console.log(selectedImagesArray);
     if (selectedImagesArray?.length) {
       // alert('going');
       const uploadImages = selectedImagesArray.filter(i => i.isUploaded).length;
@@ -71,10 +70,6 @@ const UploadModal = ({
 
   useEffect(() => {
     let interval = null;
-    console.log(
-      '🚀 ~ file: UploadModal.js ~ line 91 ~ useEffect ~ isUploading',
-      isUploading,
-    );
     if (isUploading) {
       setElapsedTime(0);
       setElapsedTimeInDetail(secondsToTime(0));

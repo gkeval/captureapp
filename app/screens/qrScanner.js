@@ -103,7 +103,6 @@ const QRScanner = () => {
           });
         }
       } else {
-        console.log('first company');
         const companyListArray = [];
         companyListArray.push(companyObject);
 
@@ -114,12 +113,8 @@ const QRScanner = () => {
         // goBack();
         navigateAndSimpleReset('Home');
       }
-
-      console.log(companyList);
-
-      console.log(e);
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
@@ -127,19 +122,15 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.ANDROID.CAMERA);
     if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
-      console.log('You have the permission!');
     } else if (status === RESULTS.BLOCKED) {
       setHasCameraPermission(false);
     } else {
       const result = await request(PERMISSIONS.ANDROID.CAMERA);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       } else {
         setHasCameraPermission(false);
-        console.log('Camera permission denied');
       }
-      console.log('No permission');
     }
   };
 
@@ -163,7 +154,6 @@ const QRScanner = () => {
       const result = await request(PERMISSIONS.ANDROID.CAMERA);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       }
     } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
@@ -174,19 +164,15 @@ const QRScanner = () => {
     const status = await check(PERMISSIONS.IOS.CAMERA);
     if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
-      console.log('You have the permission!');
     } else if (status === RESULTS.BLOCKED) {
       setHasCameraPermission(false);
     } else {
       const result = await request(PERMISSIONS.IOS.CAMERA);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       } else {
         setHasCameraPermission(false);
-        console.log('Camera permission denied');
       }
-      console.log('No permission');
     }
   };
 
@@ -210,7 +196,6 @@ const QRScanner = () => {
       const result = await request(PERMISSIONS.IOS.CAMERA);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       }
     } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
@@ -225,11 +210,9 @@ const QRScanner = () => {
 
   useEffect(() => {
     if (Platform.OS === 'android') {
-      console.log('android');
       checkAndroidPermission();
     } else {
       checkIosPermission();
-      console.log('ios');
     }
   }, []);
 

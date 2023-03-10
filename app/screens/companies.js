@@ -42,12 +42,11 @@ const CompaniesList = props => {
     try {
       await AsyncStorage.setItem('companyList', JSON.stringify(newData));
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
   const renderItem = ({item, drag, isActive, index}) => {
-    console.log(index);
     return (
       <ScaleDecorator>
         <TouchableOpacity
@@ -149,7 +148,6 @@ const Companies = () => {
   const getCompanyList = async () => {
     try {
       const companyList = await AsyncStorage.getItem('companyList');
-      console.log(companyList);
       if (companyList) {
         const companyListArray = JSON.parse(companyList);
         setData(companyListArray);
@@ -159,7 +157,7 @@ const Companies = () => {
       }
       setIsLoading(false);
     } catch (e) {
-      console.log(e);
+      // console.log(e);
     }
   };
 

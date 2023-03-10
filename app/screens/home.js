@@ -71,12 +71,10 @@ const Home = () => {
         },
       );
       if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        console.log('You can use the EXTERNAL_STORAGE');
       } else {
-        console.log('EXTERNAL_STORAGE permission denied');
       }
     } catch (err) {
-      console.warn(err);
+      // console.warn(err);
     }
   };
 
@@ -104,7 +102,6 @@ const Home = () => {
         setIsLoading(false);
       })
       .catch(err => {
-        console.log(err);
         Alert.alert(err?.message);
         setIsLoading(false);
       });
@@ -124,7 +121,6 @@ const Home = () => {
         setIsLoading(false);
       })
       .catch(err => {
-        console.log(err);
         Alert.alert(err?.message);
         setIsLoading(false);
       });
@@ -157,23 +153,17 @@ const Home = () => {
     // };
     // const array = [obj, obj2];
     // AsyncStorage.setItem('companyList', JSON.stringify(array));
-
-    console.log(images);
   }, [images]);
 
   const checkAndroidPermission = async () => {
     const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
-    console.log(
-      '🚀 ~ file: Home.js ~ line 106 ~ checkAndroidPermission ~ status',
-      status,
-    );
     if (status === RESULTS.GRANTED) {
       setHasStoragePermission(true);
-      console.log('You have the permission!');
+
       getMedia();
     } else if (status === RESULTS.LIMITED) {
       setHasStoragePermission(true);
-      console.log('You have the permission!');
+
       getMedia();
     } else if (status === RESULTS.BLOCKED) {
       setHasStoragePermission(false);
@@ -182,14 +172,13 @@ const Home = () => {
       const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasStoragePermission(true);
-        console.log('You have the permission!', result);
+
         getMedia();
       } else {
         setHasStoragePermission(false);
-        console.log('Camera permission denied');
+
         setIsLoading(false);
       }
-      console.log('No permission');
     }
   };
 
@@ -213,7 +202,7 @@ const Home = () => {
       const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasStoragePermission(true);
-        console.log('You have the permission!', result);
+
         getMedia();
       }
     } else if (status === RESULTS.GRANTED) {
@@ -226,11 +215,11 @@ const Home = () => {
     // Alert.alert(status);
     if (status === RESULTS.GRANTED) {
       setHasStoragePermission(true);
-      console.log('You have the permission!');
+
       getMedia();
     } else if (status === RESULTS.LIMITED) {
       setHasStoragePermission(true);
-      console.log('You have the permission!');
+
       getMedia();
     } else if (status === RESULTS.BLOCKED) {
       setHasStoragePermission(false);
@@ -239,14 +228,13 @@ const Home = () => {
       const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasStoragePermission(true);
-        console.log('You have the permission!', result);
+
         getMedia();
       } else {
         setHasStoragePermission(false);
-        console.log('Camera permission denied');
+
         setIsLoading(false);
       }
-      console.log('No permission');
     }
     // setHasStoragePermission(true);
     // getMedia();
@@ -254,10 +242,7 @@ const Home = () => {
 
   const requestIosPermission = async () => {
     const status = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
-    console.log(
-      '🚀 ~ file: Home.js ~ line 180 ~ requestIosPermission ~ status',
-      status,
-    );
+
     if (status === RESULTS.BLOCKED) {
       Alert.alert(
         string.Photolibrary_access_denied,
@@ -276,7 +261,7 @@ const Home = () => {
       const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
         setHasStoragePermission(true);
-        console.log('You have the permission!', result);
+
         getMedia();
       }
     } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
@@ -294,12 +279,9 @@ const Home = () => {
   useFocusEffect(
     React.useCallback(() => {
       if (Platform.OS === 'android') {
-        console.log('android');
         checkAndroidPermission();
       } else {
         checkIosPermission();
-
-        console.log('ios');
       }
     }, []),
   );
@@ -340,12 +322,9 @@ const Home = () => {
       appState => {
         if (appState === 'active') {
           if (Platform.OS === 'android') {
-            console.log('android');
             checkAndroidPermission();
           } else {
             checkIosPermission();
-
-            console.log('ios');
           }
         }
       },
@@ -354,13 +333,6 @@ const Home = () => {
       appStateChangeEvent.remove();
     };
   }, []);
-
-  useEffect(() => {
-    console.log(
-      '🚀 ~ file: Home.js ~ line 303 ~ useEffect ~ hasStoragePermission',
-      hasStoragePermission,
-    );
-  }, [hasStoragePermission]);
 
   const BottomComp = () => {
     const [selectedImages, setSelectedImages] = useState([]);
@@ -371,7 +343,7 @@ const Home = () => {
 
     useDerivedValue(() => {
       runOnJS(setSelectedImagesState)(selectedImagesShared.value);
-      console.log(selectedImagesShared.value.length);
+
       // return selectedImagesShared.value.length;
     }, [selectedImagesShared]);
 
@@ -479,8 +451,7 @@ const Home = () => {
 
   const renderItem = props => {
     const {item} = props;
-    // console.log(item?.node?.image?.uri);
-    // console.log(props);
+
     return (
       <ImageComp
         item={item}

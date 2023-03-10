@@ -45,10 +45,6 @@ const BarcodeScanner = () => {
         companyList = JSON.parse(companyListRaw);
       }
       if (companyList.length > 0 && companyList) {
-        console.log(
-          '🚀 ~ file: barcodeScanner.js ~ line 40 ~ BarcodeScanner ~ companyList',
-          companyList,
-        );
         if (
           !(
             /^(D[0-9]{1,6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/.test(data) ||
@@ -68,7 +64,6 @@ const BarcodeScanner = () => {
         const beforePipeData = data.split('|')[0];
         const afterPipeData = data.split('|')[1];
         const afterSecondPipeData = data.length > 2 ? data.split('|')[2] : null;
-        console.log(beforePipeData, afterPipeData);
         if (!beforePipeData || !afterPipeData) {
           Snackbar.show({
             text: string.Invalid_barcode,
@@ -77,16 +72,8 @@ const BarcodeScanner = () => {
           return null;
         }
         const companySuffix = afterPipeData[0] + afterPipeData[1];
-        console.log(
-          '🚀 ~ file: barcodeScanner.js ~ line 44 ~ BarcodeScanner ~ companySuffix',
-          companySuffix,
-        );
         const isCompanyExists = companyList.some(
           company => company.suffix === companySuffix,
-        );
-        console.log(
-          '🚀 ~ file: barcodeScanner.js ~ line 48 ~ BarcodeScanner ~ isCompanyExists',
-          isCompanyExists,
         );
         if (isCompanyExists && afterPipeData.length <= 2) {
           let isDossier = false;
@@ -108,10 +95,6 @@ const BarcodeScanner = () => {
             barcodeData = {type: 'dossier', barcodeData: data};
             isDossier = true;
             goBack();
-            console.log(
-              'dossier',
-              /^(D[0-9]{1,6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/,
-            );
             return null;
           } else if (
             /^([A-Z]{2})(([0-9]{2})[0-9]{6})\|([A-Z]|[0-9]){2}(\|([A-Z]|[0-9]))?$/.test(
@@ -126,7 +109,6 @@ const BarcodeScanner = () => {
             barcodeData = {type: 'document', barcodeData: data};
             isDossier = false;
             goBack();
-            console.log('document');
             return null;
           } else {
             setBarcodeDetails();
@@ -136,70 +118,6 @@ const BarcodeScanner = () => {
             });
             return null;
           }
-
-          // if (beforePipeData[0] === 'D') {
-          //   console.log('dossier');
-          //   const beforePipeDataWithoutD = beforePipeData.slice(1);
-          //   console.log(
-          //     '🚀 ~ file: barcodeScanner.js ~ line 69 ~ BarcodeScanner ~ beforePipeDataWithoutD',
-          //     beforePipeDataWithoutD,
-          //   );
-          //   const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
-          //   console.log(
-          //     '🚀 ~ file: barcodeScanner.js ~ line 76 ~ BarcodeScanner ~ isAllNumeric',
-          //     isAllNumeric,
-          //   );
-          //   if (isAllNumeric) {
-          //     if (beforePipeData.length <= 7) {
-          //       isDossier = true;
-          //       await setBarcodeDetails({
-          //         type: 'dossier',
-          //         barcodeData: data,
-          //         company: company,
-          //       });
-          //       barcodeData = {type: 'dossier', barcodeData: data};
-          //       goBack();
-          //       return true;
-          //     }
-          //   }
-          // }
-
-          // if (!isDossier) {
-          //   console.log('not dossier');
-          //   const firstTwoCharacters = beforePipeData.slice(0, 2);
-          //   const restCharacters = beforePipeData.slice(2);
-          //   const firstValid = firstTwoCharacters.match(/^[A-Z0-9_.]+$/);
-          //   const restValid = restCharacters.match(/^[0-9_.]+$/);
-          //   if (firstValid && restValid) {
-          //     if (restCharacters.length === 8) {
-          //       await setBarcodeDetails({
-          //         type: 'document',
-          //         barcodeData: data,
-          //         company: company,
-          //       });
-          //       barcodeData = {type: 'document', barcodeData: data};
-          //       goBack();
-          //     } else {
-          //       setBarcodeDetails();
-          //       Snackbar.show({
-          //         text: string.Invalid_barcode,
-          //         duration: Snackbar.LENGTH_LONG,
-          //       });
-          //     }
-          //   } else {
-          //     setBarcodeDetails();
-          //     Snackbar.show({
-          //       text: string.Invalid_barcode,
-          //       duration: Snackbar.LENGTH_LONG,
-          //     });
-          //     // Alert.alert('Invalid Code');
-          //   }
-          // }
-          console.log(
-            '🚀 ~ file: barcodeScanner.js ~ line 75 ~ BarcodeScanner ~ barcodeData',
-            barcodeData,
-          );
-          //   Alert.alert(JSON.stringify(barcodeData));
         } else {
           Alert.alert(
             string.Invalid_barcode,
@@ -214,20 +132,12 @@ const BarcodeScanner = () => {
         });
         // Alert.alert('No companies found', 'Please add a company first');
       }
-
-      console.log(companyList);
-
-      console.log(e);
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
   useEffect(() => {
-    console.log(
-      '🚀 ~ file: barcodeScanner.js ~ line 139 ~ useEffect ~ barcodeDetails',
-      barcodeDetails,
-    );
     // barcodeDetails && goBack();
   }, [barcodeDetails]);
 
@@ -235,19 +145,15 @@ const BarcodeScanner = () => {
     const status = await check(PERMISSIONS.ANDROID.CAMERA);
     if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
-      console.log('You have the permission!');
     } else if (status === RESULTS.BLOCKED) {
       setHasCameraPermission(false);
     } else {
       const result = await request(PERMISSIONS.ANDROID.CAMERA);
       if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       } else {
         setHasCameraPermission(false);
-        console.log('Camera permission denied');
       }
-      console.log('No permission');
     }
   };
 
@@ -271,7 +177,6 @@ const BarcodeScanner = () => {
       const result = await request(PERMISSIONS.ANDROID.CAMERA);
       if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       }
     } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
@@ -282,19 +187,15 @@ const BarcodeScanner = () => {
     const status = await check(PERMISSIONS.IOS.CAMERA);
     if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
-      console.log('You have the permission!');
     } else if (status === RESULTS.BLOCKED) {
       setHasCameraPermission(false);
     } else {
       const result = await request(PERMISSIONS.IOS.CAMERA);
       if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       } else {
         setHasCameraPermission(false);
-        console.log('Camera permission denied');
       }
-      console.log('No permission');
     }
   };
 
@@ -318,7 +219,6 @@ const BarcodeScanner = () => {
       const result = await request(PERMISSIONS.IOS.CAMERA);
       if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
         setHasCameraPermission(true);
-        console.log('You have the permission!', result);
       }
     } else if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
       setHasCameraPermission(true);
@@ -333,11 +233,9 @@ const BarcodeScanner = () => {
 
   useEffect(() => {
     if (Platform.OS === 'android') {
-      console.log('android');
       checkAndroidPermission();
     } else {
       checkIosPermission();
-      console.log('ios');
     }
   }, []);
 

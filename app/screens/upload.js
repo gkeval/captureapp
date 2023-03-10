@@ -131,22 +131,12 @@ const UploadScreen = () => {
   const uploadImages = async uploadPath => {
     setIsUploading(true);
     // setErrorMessage('');
-    console.log(
-      '🚀 ~ file: upload.js ~ line 339 ~ UploadScreen ~ parseInt(parseInt(totalFileSizeState) / 1000)',
-      parseInt(totalFileSizeState),
-    );
+
     isRunning = true;
     let breakNeeded = false;
 
-    console.log(
-      '🚀 ~ file: upload.js ~ line 257 ~ BottomComp ~ uploadPath',
-      uploadPath,
-    );
     const config = await constructConfig(uploadPath?.company);
-    console.log(
-      '🚀 ~ file: upload.js ~ line 146 ~ //useEffect ~ config',
-      config,
-    );
+
     setIsVisible(true);
     if (!config) {
       setIsUploading(false);
@@ -259,7 +249,7 @@ const UploadScreen = () => {
           'progress',
           uploadId,
           progress => {
-            console.log(progress);
+            // console.log(progress);
           },
         );
         const completedListener = RNBackgroundUpload.addListener(
@@ -306,15 +296,10 @@ const UploadScreen = () => {
             } else {
               const json = convertXmlToJson(response?.responseBody);
               if (Object.keys(json).length !== 0) {
-                console.log(
-                  '🚀 ~ file: upload.js ~ line 546 ~ result ~ json',
-                  json,
-                );
                 setErrorMessage(json.Error.Code);
               } else {
                 setErrorMessage('unknown');
               }
-              console.error(response);
               reject(false);
               cleanUp();
               // reject(
@@ -486,20 +471,12 @@ const UploadScreen = () => {
         //   }
         // }
       } catch (error) {
-        console.log(
-          '🚀 ~ file: upload.js ~ line 489 ~ //useEffect ~ error',
-          error,
-        );
         if (error && error !== 'cancelled') {
           setErrorMessage(error?.error);
         } else {
           setErrorMessage('');
         }
-        console.error(error);
-        console.log(
-          '🚀 ~ file: upload.js ~ line 470 ~ //useEffect ~ error',
-          error,
-        );
+
         // Alert.alert(error.message);
         if (AppState.currentState === 'background') {
           PushNotification.localNotification({
@@ -518,11 +495,9 @@ const UploadScreen = () => {
         setIsFailed(true);
         setIsSuccess(false);
         selectedImagesArrayLocal.forEach(item => {
-          console.log(item?.uploadId);
           !item.isUploaded &&
             RNBackgroundUpload.cancelUpload(item?.uploadId?.toString());
         });
-        console.error(error);
       }
       RNBackgroundUpload.canSuspendIfBackground();
     };
@@ -532,12 +507,7 @@ const UploadScreen = () => {
     } else {
       for (const [index, element] of selectedImagesArray.entries()) {
         let numOfFailes = 0;
-        console.log(
-          '🚀 ~ file: upload.js ~ line 88 ~ selectedImagesArray.forEach ~ isRunning',
-          isRunning,
-          isFailed,
-          element,
-        );
+
         if (!isRunning) break;
         // console.log(
         //   '🚀 ~ file: upload.js ~ line 88 ~ selectedImagesArray.forEach ~ isRunning',
@@ -560,8 +530,6 @@ const UploadScreen = () => {
             type: element.node.type,
           };
 
-          console.log(config);
-
           const options = {
             keyPrefix: uploadPath?.companyAbbreviation + '/' + uploadPath?.path,
             successActionStatus: 201,
@@ -576,7 +544,7 @@ const UploadScreen = () => {
           const upload = async () => {
             const result = await RNS3.put(file, options).catch(error => {
               // alert(error?.text);
-              console.log('eajfne error', error);
+
               throw new Error(error?.text);
             });
             // [isFailed && !isSuccess ? 'abort' : 'progress'](r => r)
@@ -600,7 +568,7 @@ const UploadScreen = () => {
             }
             if (result?.status !== 201 || !result?.status) {
               // setErrorMessage(result?.text);
-              console.log(result);
+
               // return false;
               // setIsFailed(true);
               // setIsSuccess(false);
@@ -609,10 +577,6 @@ const UploadScreen = () => {
               // setErrorMessage(result?.text);
               const json = convertXmlToJson(result?.text);
               if (Object.keys(json).length !== 0) {
-                console.log(
-                  '🚀 ~ file: upload.js ~ line 546 ~ result ~ json',
-                  json,
-                );
                 if (json?.Error?.Code === 'AccessDenied') {
                   setErrorMessage(json.Error.Code);
                   isRunning = false;
@@ -648,7 +612,7 @@ const UploadScreen = () => {
           } catch (e) {
             // setErrorMessage(e?.message || e?.text || 'm');
             // Alert.alert(e?.message || e?.text || 'm');
-            console.log(e?.message);
+
             numOfFailes++;
             if (numOfFailes === 1) {
               const promise1 = await new Promise((resolve, reject) => {
@@ -849,13 +813,10 @@ const UploadScreen = () => {
     const getCompanyList = async () => {
       setIsCompanyListLoading(true);
       const companyListRaw = await AsyncStorage.getItem('companyList');
-      console.log(companyListRaw);
+
       if (companyListRaw) {
         const companyListArray = JSON.parse(companyListRaw);
-        console.log(
-          '🚀 ~ file: upload.js ~ line 159 ~ getCompanyList ~ companyListArray',
-          companyListArray,
-        );
+
         setCompanyList(companyListArray);
         setSelectedCompany(companyListArray[0]);
         selectedCompanyNonState.current = companyListArray[0];
@@ -877,35 +838,22 @@ const UploadScreen = () => {
     );
 
     const setBarcodeTextInputFunc = text => {
-      console.log(
-        '🚀 ~ file: upload.js ~ line 143 ~ EnterBarcodeContainer ~ text',
-        text,
-      );
       const capitalizedText = text.toUpperCase();
-      // console.log(
-      //   '🚀 ~ file: upload.js ~ line 293 ~ Upload ~ capitalizedText',
-      //   capitalizedText,
-      // );
+
       const finalText = capitalizedText.replace(/[^A-Z0-9]/g, '');
 
       if (finalText[0] === 'D' && /^\d+$/.test(finalText[1])) {
         const beforePipeDataWithoutD = finalText.slice(1);
         const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
         if (isAllNumeric) {
-          // if (finalText.length < 7) {
           barcodeTextInputNonState.current = finalText;
           setBarcodeTextInput(finalText);
-          // } else {
-          //   barcodeTextInputNonState.current = finalText.slice(0, -1);
-          //   setBarcodeTextInput(finalText.slice(0, -1));
-          // }
         } else {
           Snackbar.show({
             text: string.Invalid_barcode,
             duration: Snackbar.LENGTH_SHORT,
           });
-          // barcodeTextInputNonState.current = finalText.slice(0, -1);
-          // setBarcodeTextInput(finalText.slice(0, -1));
+
           const finalTextToSet =
             finalText.substring(0, 1) +
             beforePipeDataWithoutD.replace(/[^0-9]/g, '');
@@ -1104,7 +1052,6 @@ const UploadScreen = () => {
 
   const checkIsDossier = beforePipeData => {
     if (beforePipeData[0] === 'D') {
-      console.log('dossier');
       const beforePipeDataWithoutD = beforePipeData.slice(1);
       const isAllNumeric = /^\d+$/.test(beforePipeDataWithoutD);
       if (isAllNumeric) {
@@ -1142,10 +1089,6 @@ const UploadScreen = () => {
     return uploadPath;
   };
   const uploadPaths = () => {
-    console.log(
-      '🚀 ~ file: upload.js ~ line 453 ~ uploadPaths ~ barcodeTextInputNonState.current',
-      barcodeTextInputNonState.current,
-    );
     const isDossier = checkIsDossier(barcodeTextInputNonState.current);
 
     const uploadPath = !isDossier
@@ -1209,11 +1152,6 @@ const UploadScreen = () => {
             // uploadImages(selectedImagesArray);
             if (isScanBarcodeSelected) {
               if (barcodeDetails) {
-                console.log(
-                  '🚀 ~ file: upload.js ~ line 334 ~ BottomComp ~ barcodeDetails',
-                  barcodeDetails,
-                );
-
                 setIsUploading(true);
                 uploadImages(barcodePath());
               } else {
@@ -1224,10 +1162,7 @@ const UploadScreen = () => {
                 if (selectedCompanyNonStateForUpload.current?.suffix) {
                   const isAllNumber =
                     barcodeTextInputNonState.current.match(/^\d+$/);
-                  console.log(
-                    '🚀 ~ file: upload.js ~ line 247 ~ BottomComp ~ isAllNumber',
-                    isAllNumber,
-                  );
+
                   if (
                     !isAllNumber &&
                     checkBarcode(barcodeTextInputNonState.current)
@@ -1250,16 +1185,6 @@ const UploadScreen = () => {
       </View>
     );
   };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      console.log(barcodeDetails);
-      console.log(
-        '🚀 ~ file: upload.js ~ line 188 ~ useEffect ~ barcodeDetails',
-        barcodeDetails,
-      );
-    }, [barcodeDetails]),
-  );
 
   const BarcodeContainer = () => {
     // const [isScanBarcodeSelected, setIsScanBarcodeSelected] = useState(true);
