@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Pressable,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import Header from '@components/header';
 import styles from './styles/aboutUs.styles';
@@ -27,16 +28,22 @@ const AboutUs = () => {
     <Screen>
       <View style={styles.container}>
         <Text style={styles.title}>{string.AboutUs}</Text>
-        <Text style={styles.description}>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-          minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-          aliquip ex ea commodo consequat. Duis aute irure dolor in
-          reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-          culpa qui officia deserunt mollit anim id est laborum.
-        </Text>
-        <Text style={styles.version}>{string.Version} 1.0</Text>
+        <View style={styles.descriptionWrapper}>
+          <Text style={[styles.description, {marginTop: 0}]}>
+            {string.AboutUsDescription1}
+          </Text>
+          <Text style={styles.description}>{string.AboutUsDescription2}</Text>
+          <Text style={styles.description}>{string.AboutUsDescription3}</Text>
+          <Text style={styles.description2}>
+            ProfitPlus Business Software -
+            <Pressable
+              onPress={() => Linking.openURL('https://www.profitplus.be')}>
+              <Text style={styles.descriptionLink}> www.profitplus.be </Text>
+            </Pressable>
+            - Software never outdated
+          </Text>
+          <Text style={styles.version}>{string.Version} 0.9</Text>
+        </View>
       </View>
     </Screen>
   );

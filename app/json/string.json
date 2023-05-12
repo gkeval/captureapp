@@ -62,7 +62,10 @@
     "hour": "hour",
     "remaining": "remaining",
     "OK": "OK",
-    "Home": "Home"
+    "Home": "Home",
+    "AboutUsDescription1": "This software is available to existing ProfitPlus Business Software Capture customers.",
+    "AboutUsDescription2": "For detailed settings contact your IT responsible.",
+    "AboutUsDescription3": "Profit+ BV is not liable nor accountable for the contents of the files and images that you upload using this app to your IT infrastructure."
   },
   "nl": {
     "Images": "Afbeeldingen",
@@ -127,7 +130,10 @@
     "hour": "uur",
     "remaining": "resterend",
     "OK": "OK",
-    "Home": "Home"
+    "Home": "Home",
+    "AboutUsDescription1": "Deze toepassing is beschikbaar voor ProfitPlus Business Software Capture klanten.",
+    "AboutUsDescription2": "De instellingen kan u verkrijgen van uw IT-verantwoordelijke.",
+    "AboutUsDescription3": "In geen geval is Profit+ BV verantwoordelijk voor de bijlages of het beeldmateriaal die via deze app wordt opgeladen naar uw IT-infrastructuur."
   },
   "fr": {
     "Images": "Images",
@@ -192,6 +198,9 @@
     "hour": "heure",
     "remaining": "restant",
     "OK": "OK",
-    "Home": "Home"
+    "Home": "Home",
+    "AboutUsDescription1": "Ce logiciel est disponible pour des clients de ProfitPlus Business Software Capture clients.",
+    "AboutUsDescription2": "Le configuration est disponible chez votre responsable d'IT.",
+    "AboutUsDescription3": "Profit+ BV n'est pas responsable pour le contenu des fichiers ou images qui sont transferré par cet application vers votre infrastructure IT."
   }
 }
