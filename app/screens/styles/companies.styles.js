@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
   scanQRText: {
     ...FONT_SIZES.h6,
     fontWeight: '500',
+    paddingRight: 18,
   },
   scanQRButton: {
     marginTop: 12,
