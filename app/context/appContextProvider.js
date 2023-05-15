@@ -7,7 +7,7 @@ export const AppContext = createContext();
 const AppContextProvider = ({children}) => {
   const [barcodeDetails, setBarcodeDetails] = useState(false);
   const [selectedImagesArray, setSelectedImagesArray] = useState([]);
-  const [selectedLanguage, setSelectedLanguage] = useState('nl');
+  const [selectedLanguage, setSelectedLanguage] = useState('en');
   const [string, setString] = useState(stringJSON[selectedLanguage]);
 
   const getAndSetLanguage = async () => {

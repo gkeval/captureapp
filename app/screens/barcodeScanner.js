@@ -190,12 +190,24 @@ const BarcodeScanner = () => {
     } else if (status === RESULTS.BLOCKED) {
       setHasCameraPermission(false);
     } else {
-      const result = await request(PERMISSIONS.IOS.CAMERA);
-      if (result === RESULTS.GRANTED || RESULTS.LIMITED) {
-        setHasCameraPermission(true);
-      } else {
-        setHasCameraPermission(false);
-      }
+      Alert.alert(string.Need_camera_access_to_scan_QR_code, '', [
+        {
+          text: string.Cancel,
+          onPress: () => console.log('Cancel Pressed'),
+          style: 'cancel',
+        },
+        {
+          text: string.Continue,
+          onPress: async () => {
+            const result = await request(PERMISSIONS.IOS.CAMERA);
+            if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+              setHasCameraPermission(true);
+            } else {
+              setHasCameraPermission(false);
+            }
+          },
+        },
+      ]);
     }
   };
 
