@@ -548,11 +548,12 @@
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = CaptureApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Capture App";
+				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.9;
+				MARKETING_VERSION = 0.9.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -586,11 +587,12 @@
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = KY9V99T3PF;
 				INFOPLIST_FILE = CaptureApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Capture App";
+				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.9;
+				MARKETING_VERSION = 0.9.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
