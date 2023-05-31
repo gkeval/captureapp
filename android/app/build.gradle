@@ -135,7 +135,7 @@ android {
     compileSdkVersion rootProject.ext.compileSdkVersion
 
     defaultConfig {
-        applicationId "com.profitplus.captureapp"
+        applicationId "com.profitplusbv.captureapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2
@@ -230,9 +230,10 @@ android {
             keyPassword 'android'
         }
         release {
-             storeFile file('captureapp.keystore')
+            //organisation: ProfitPlus
+             storeFile file('captureappbv.keystore')
             storePassword 'CaptureApp@987654'
-            keyAlias 'captureapp'
+            keyAlias 'captureappbv'
             keyPassword 'CaptureApp@987654'
         }
     }
