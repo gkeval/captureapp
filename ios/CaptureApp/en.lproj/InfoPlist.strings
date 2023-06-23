@@ -1,0 +1,9 @@
+/* 
+  infoPlist.strings
+  CaptureApp
+
+  Created by admin on 08/07/22.
+  
+*/
+"NSCameraUsageDescription" = "Need camera access to scan QR code. ";
+"NSPhotoLibraryUsageDescription" = "Need photo library access to display and upload Images.";
