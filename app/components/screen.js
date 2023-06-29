@@ -1,15 +1,9 @@
 import * as React from 'react';
-import {
-  ImageBackground,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import {ImageBackground, Pressable, ScrollView, View} from 'react-native';
 import Header from '@components/header';
 import styles from './styles/screen.styles';
 import Loader from './loader';
-import {navigateAndSimpleReset} from '../utils/navigationUtils';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const Screen = ({
   children,
@@ -26,17 +20,17 @@ const Screen = ({
           source={require('../assets/images/grey_stats_icon.png')}
           imageStyle={styles.backgroundStyle}
           style={styles.background}> */}
-          <ScrollView
+          <KeyboardAwareScrollView
             overScrollMode="never"
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{flexGrow: 1}}>
-            <KeyboardAvoidingView style={{flex: 1}} behavior="margin">
-              <Header isRadius={isRadius} isLogoPressable={isLogoPressable} />
-              <View style={styles.screenContainer}>
-                {!isLoading ? children : <Loader />}
-              </View>
-            </KeyboardAvoidingView>
-          </ScrollView>
+            {/* <KeyboardAvoidingView style={{flex: 1}} behavior="margin"> */}
+            <Header isRadius={isRadius} isLogoPressable={isLogoPressable} />
+            <View style={styles.screenContainer}>
+              {!isLoading ? children : <Loader />}
+            </View>
+            {/* </KeyboardAvoidingView> */}
+          </KeyboardAwareScrollView>
           {/* </ImageBackground> */}
         </View>
       ) : (
