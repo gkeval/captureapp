@@ -427,6 +427,12 @@ const Home = () => {
             // opacity.value = withTiming(1, {duration: 300});
           }
         }}>
+        {item.node.type === 'video' && (
+          <Image
+            style={[styles.playContainer]}
+            source={require('../assets/images/video.png')}
+          />
+        )}
         <Image
           height={IMAGE_WIDTH}
           width={IMAGE_WIDTH}
@@ -436,7 +442,6 @@ const Home = () => {
           }}
           style={styles.media}
         />
-
         <Animated.View style={[styles.selectStatusContainer, reanimatedStyles]}>
           <Image
             style={[styles.roundStatusContainer]}
