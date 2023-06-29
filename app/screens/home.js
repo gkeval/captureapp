@@ -84,7 +84,7 @@ const Home = () => {
       first: 10000,
       assetType: 'All',
       include: ['filename', 'fileSize'],
-      mimeTypes: ['image/jpeg', 'video/mp4'],
+      mimeTypes: ['image/jpeg', 'video/mp4', 'video/quicktime'],
     })
       .then(r => {
         // console.log(r.edges);
@@ -97,7 +97,13 @@ const Home = () => {
         //     },
         //   };
         // });
-        setImages(r.edges);
+        const imagesToAdd = r.edges.filter(
+          item =>
+            item?.node?.image?.filename?.split('.')[
+              item?.node?.image?.filename?.split('.')?.length - 1
+            ] !== 'qt',
+        );
+        setImages(imagesToAdd);
         setEndCursor(r?.page_info?.end_cursor);
         setIsLoading(false);
       })
@@ -113,10 +119,16 @@ const Home = () => {
       after: endCursor,
       assetType: 'All',
       include: ['filename', 'fileSize'],
-      mimeTypes: ['image/jpeg', 'video/mp4'],
+      mimeTypes: ['image/jpeg', 'video/mp4', 'video/quicktime'],
     })
       .then(r => {
-        setImages(images => [...images, ...r.edges]);
+        const imagesToAdd = r.edges.filter(
+          item =>
+            item?.node?.image?.filename?.split('.')[
+              item?.node?.image?.filename?.split('.')?.length - 1
+            ] !== 'qt',
+        );
+        setImages(images => [...images, ...imagesToAdd]);
         setEndCursor(r?.page_info?.end_cursor);
         setIsLoading(false);
       })
