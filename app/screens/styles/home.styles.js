@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   playContainer: {
     position: 'absolute',
-    left: 5,
+    left: 8,
     bottom: 8,
     tintColor: colors.White,
     // transform: [{translateX: -50}, {translateY: -50}],

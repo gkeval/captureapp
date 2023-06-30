@@ -439,7 +439,7 @@ const Home = () => {
             // opacity.value = withTiming(1, {duration: 300});
           }
         }}>
-        {item.node.type === 'video' && (
+        {item.node.type?.split('/')[0] === 'video' && (
           <Image
             style={[styles.playContainer]}
             source={require('../assets/images/video.png')}

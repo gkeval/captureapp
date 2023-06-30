@@ -97,10 +97,24 @@ const QRScanner = () => {
             });
           }
         } else {
-          Snackbar.show({
-            text: string.Company_already_exists,
-            duration: Snackbar.LENGTH_SHORT,
+          const companyListToSet = companyListArray?.map(item => {
+            if (item?.suffix === companyObject?.suffix) {
+              return {
+                ...companyObject,
+              };
+            } else {
+              return item;
+            }
           });
+          await AsyncStorage.setItem(
+            'companyList',
+            JSON.stringify(companyListToSet),
+          );
+          navigateAndSimpleReset('Home');
+          // Snackbar.show({
+          //   text: string.Company_already_exists,
+          //   duration: Snackbar.LENGTH_SHORT,
+          // });
         }
       } else {
         const companyListArray = [];
