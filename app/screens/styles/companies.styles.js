@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     height: 24,
     marginHorizontal: 4,
   },
+  deleteIcon:{tintColor: Colors.ButtonRed,},
   arrowIconsContainer: {
     flexDirection: 'row',
     alignItems: 'center',

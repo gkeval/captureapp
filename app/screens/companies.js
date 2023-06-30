@@ -36,11 +36,30 @@ const CompaniesList = props => {
   //   'Company J',
   // ]);
 
-  const {data, setData, string} = props;
+  const {data, setData, string, setMountNum} = props;
 
   const setCompaniesList = async newData => {
     try {
       await AsyncStorage.setItem('companyList', JSON.stringify(newData));
+    } catch (error) {
+      // console.log(error);
+    }
+  };
+  const onDelete = newData => () => {
+    Alert.alert(string.Are_you_sure, string.Subtitle, [
+      {
+        text: string.No,
+        onPress: () => console.log('Cancel Pressed'),
+        style: 'cancel',
+      },
+      {text: string.Yes, onPress: () => deleteCompany(newData)},
+    ]);
+  };
+  const deleteCompany = async newData => {
+    try {
+      const updatedData = data.filter((i, index) => index !== newData);
+      await AsyncStorage.setItem('companyList', JSON.stringify(updatedData));
+      setMountNum(Math.random());
     } catch (error) {
       // console.log(error);
     }
@@ -58,6 +77,12 @@ const CompaniesList = props => {
           ]}>
           <Text style={styles.companyNameText}>{item.companyName}</Text>
           <View style={styles.arrowIconsContainer}>
+            <TouchableOpacity onPress={onDelete(index)}>
+              <Image
+                source={require('../assets/images/delete.png')}
+                style={[styles.arrowIcons, styles.deleteIcon]}
+              />
+            </TouchableOpacity>
             <Image
               source={require('../assets/images/drag_indicator.png')}
               style={styles.arrowIcons}
@@ -143,6 +168,7 @@ const AddCompanies = props => {
 const Companies = () => {
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [mountNum, setMountNum] = useState('');
   const {string} = React.useContext(AppContext);
 
   const getCompanyList = async () => {
@@ -165,13 +191,18 @@ const Companies = () => {
     React.useCallback(() => {
       setIsLoading(true);
       getCompanyList();
-    }, []),
+    }, [mountNum]),
   );
 
   return (
     <Screen isLoading={isLoading}>
       {data.length > 0 ? (
-        <CompaniesList data={data} setData={setData} string={string} />
+        <CompaniesList
+          data={data}
+          setData={setData}
+          string={string}
+          setMountNum={setMountNum}
+        />
       ) : (
         <AddCompanies string={string} />
       )}
