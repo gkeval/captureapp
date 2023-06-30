@@ -175,7 +175,8 @@ const UploadScreen = () => {
       const fileNameOriginal = element.node.image.filename
         .replace('.jpg', '')
         .replace('.jpeg', '')
-        .replace('.mp4', '');
+        .replace('.mp4', '')
+        .replace('.mov', '');
 
       const fileExtension = '.' + element.node.image.filename.split('.').pop();
       const fileName = `${currentDateAndTime}_${uploadPath?.company?.employeeInitials?.toLowerCase()}_${fileNameOriginal}${optionalCharacter}${fileExtension}`;
@@ -514,7 +515,8 @@ const UploadScreen = () => {
           const fileNameOriginal = element.node.image.filename
             .replace('.jpg', '')
             .replace('.jpeg', '')
-            .replace('.mp4', '');
+            .replace('.mp4', '')
+            .replace('.mov', '');
 
           const fileExtension =
             '.' + element.node.image.filename.split('.').pop();
