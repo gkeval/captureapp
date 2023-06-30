@@ -1,6 +1,6 @@
 {
   "en": {
-    "Images": "Images",
+    "Images": "Gallery",
     "SEND": "SEND",
     "ITEMS": "ITEMS",
     "Language": "Language",
@@ -27,14 +27,14 @@
     "Company_already_exists": "Company already exists",
     "Invalid_QR_Code": "Invalid QR Code",
     "Max_10_companies_can_be_added": "Max 10 companies can be added",
-    "Total_Items": "Total Items",
+    "Total_Items": "Total items",
     "Size": "Size",
     "Company": "Company",
     "Code": "Code",
     "Select_company": "Select company :",
     "Please_create_company_first": "Please create company first",
     "Scan_barcode": "Scan barcode",
-    "Enter_code_Manually": "Enter code Manually",
+    "Enter_code_Manually": "Enter code manually",
     "UPLOAD": "UPLOAD",
     "Please_scan_barcode": "Please scan barcode",
     "Please_enter_valid_barcode": "Please enter valid barcode",
@@ -67,10 +67,14 @@
     "AboutUsDescription2": "For detailed settings contact your IT responsible.",
     "AboutUsDescription3": "Profit+ BV is not liable nor accountable for the contents of the files and images that you upload using this app to your IT infrastructure.",
     "Need_camera_access_to_scan_QR_code": "Need camera access to scan QR code.",
-    "Need_photo_library_access_to_display_and_upload_Images": "Need photo library access to display and upload Images."
+    "Need_photo_library_access_to_display_and_upload_Images": "Need photo library access to display and upload Images.",
+    "Are_you_sure":"Are you sure?",
+    "Subtitle":"Without company or valid QR code, this application can't be used.",
+    "Yes":"Yes",
+    "No":"No" 
   },
   "nl": {
-    "Images": "Afbeeldingen",
+    "Images": "Galerij",
     "SEND": "VERZEND",
     "ITEMS": "ITEMS",
     "Language": "Taal",
@@ -97,7 +101,7 @@
     "Company_already_exists": "Bedrijf bestaat al",
     "Invalid_QR_Code": "Ongeldige QR-code",
     "Max_10_companies_can_be_added": "Er kunnen maximaal 10 bedrijven worden toegevoegd",
-    "Total_Items": "Totaal artikelen",
+    "Total_Items": "Aantal bestanden",
     "Size": "Grootte",
     "Company": "Bedrijf",
     "Code": "Code",
@@ -137,10 +141,14 @@
     "AboutUsDescription2": "De instellingen kan u verkrijgen van uw IT-verantwoordelijke.",
     "AboutUsDescription3": "In geen geval is Profit+ BV verantwoordelijk voor de bijlages of het beeldmateriaal die via deze app wordt opgeladen naar uw IT-infrastructuur.",
     "Need_camera_access_to_scan_QR_code": "Cameratoegang nodig om QR-code te scannen.",
-    "Need_photo_library_access_to_display_and_upload_Images": "Toegang tot fotobibliotheek nodig om te bekijken en afbeeldingen te uploaden."
+    "Need_photo_library_access_to_display_and_upload_Images": "Toegang tot fotobibliotheek nodig om te bekijken en afbeeldingen te uploaden.",
+    "Are_you_sure":"Bent u zeker?",
+    "Subtitle":"Zonder geldig bedrijf of QR code wordt de applicatie onbruikbaar.",
+    "Yes":"Ja",
+    "No":"Nee" 
   },
   "fr": {
-    "Images": "Images",
+    "Images": "Galerie",
     "SEND": "ENVOYER",
     "ITEMS": "FICHIERS",
     "Language": "Langue",
@@ -167,7 +175,7 @@
     "Company_already_exists": "L'entreprise existe déjà",
     "Invalid_QR_Code": "Code QR invalide",
     "Max_10_companies_can_be_added": "Max 10 entreprises peuvent être ajoutées",
-    "Total_Items": "Articles au total",
+    "Total_Items": "No. fichiers",
     "Size": "Taille",
     "Company": "Entreprise",
     "Code": "Code",
@@ -207,6 +215,10 @@
     "AboutUsDescription2": "Le configuration est disponible chez votre responsable d'IT.",
     "AboutUsDescription3": "Profit+ BV n'est pas responsable pour le contenu des fichiers ou images qui sont transferré par cet application vers votre infrastructure IT.",
     "Need_camera_access_to_scan_QR_code": "Besoin d'un accès à la caméra pour scanner le code QR.",
-    "Need_photo_library_access_to_display_and_upload_Images": "Besoin d'un accès à la photothèque pour afficher et télécharger des images."
+    "Need_photo_library_access_to_display_and_upload_Images": "Besoin d'un accès à la photothèque pour afficher et télécharger des images.",
+    "Are_you_sure":"Etes vous certain ?",
+    "Subtitle":"Sans firme valide ou code QR l'application n'est plus utilisable.",
+    "Yes":"Oui",
+    "No":"Non"     
   }
 }
