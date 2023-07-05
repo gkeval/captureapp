@@ -42,7 +42,7 @@ const AboutUs = () => {
             </Pressable>
             - Software never outdated
           </Text>
-          <Text style={styles.version}>{string.Version} 0.9.1</Text>
+          <Text style={styles.version}>{string.Version} 0.9.2</Text>
         </View>
       </View>
     </Screen>
