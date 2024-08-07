@@ -12,7 +12,7 @@ import {
   Alert,
   AppState,
 } from 'react-native';
-import CameraRoll from '@react-native-community/cameraroll';
+import CameraRoll from '@react-native-camera-roll/camera-roll';
 import {PermissionsAndroid} from 'react-native';
 import {
   check,
