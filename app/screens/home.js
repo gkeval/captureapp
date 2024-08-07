@@ -12,7 +12,7 @@ import {
   Alert,
   AppState,
 } from 'react-native';
-import CameraRoll from '@react-native-camera-roll/camera-roll';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import {PermissionsAndroid} from 'react-native';
 import {
   check,
@@ -167,58 +167,123 @@ const Home = () => {
     // AsyncStorage.setItem('companyList', JSON.stringify(array));
   }, [images]);
 
+  const requestAndroidPermissionForAboveAPI33 = async () => {
+    return PermissionsAndroid.requestMultiple([
+      PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+      PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+    ]).then(
+      statuses =>
+        (statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES] ===
+          (PermissionsAndroid.RESULTS.GRANTED ||
+            PermissionsAndroid.RESULTS.LIMITED) &&
+          statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO] ===
+            PermissionsAndroid.RESULTS.GRANTED) ||
+        PermissionsAndroid.RESULTS.LIMITED,
+    );
+  };
+
   const checkAndroidPermission = async () => {
-    const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
-    if (status === RESULTS.GRANTED) {
-      setHasStoragePermission(true);
+    if (Platform.Version < 33) {
+      const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+      if (status === RESULTS.GRANTED) {
+        setHasStoragePermission(true);
 
-      getMedia();
-    } else if (status === RESULTS.LIMITED) {
-      setHasStoragePermission(true);
+        getMedia();
+      } else if (status === RESULTS.LIMITED) {
+        setHasStoragePermission(true);
 
-      getMedia();
-    } else if (status === RESULTS.BLOCKED) {
-      setHasStoragePermission(false);
-      setIsLoading(false);
+        getMedia();
+      } else if (status === RESULTS.BLOCKED) {
+        setHasStoragePermission(false);
+        setIsLoading(false);
+      } else {
+        const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+        if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+          setHasStoragePermission(true);
+
+          getMedia();
+        } else {
+          setHasStoragePermission(false);
+
+          setIsLoading(false);
+        }
+      }
     } else {
-      const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
-      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+      const status = await requestAndroidPermissionForAboveAPI33();
+      if (status) {
         setHasStoragePermission(true);
 
         getMedia();
       } else {
-        setHasStoragePermission(false);
+        const result = await requestAndroidPermissionForAboveAPI33();
+        if (result) {
+          console.log('🚀 ~ checkAndroidPermission ~ result:', result);
+          setHasStoragePermission(true);
 
-        setIsLoading(false);
+          getMedia();
+        } else {
+          setHasStoragePermission(false);
+
+          setIsLoading(false);
+        }
       }
     }
   };
 
   const requestAndroidPermission = async () => {
-    const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
-    if (status === RESULTS.BLOCKED) {
-      Alert.alert(
-        string.Storage_access_denied,
-        string.Need_storage_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
-        [
-          {
-            text: string.Cancel,
-            onPress: () => console.log('Cancel Pressed'),
-            style: 'cancel',
-          },
-          {text: string.CONTINUE, onPress: () => openSettings()},
-        ],
-      );
-      setHasStoragePermission(false);
-    } else if (status === RESULTS.DENIED) {
-      const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
-      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
-        setHasStoragePermission(true);
+    if (Platform.Version < 33) {
+      const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+      if (status === RESULTS.BLOCKED) {
+        Alert.alert(
+          string.Storage_access_denied,
+          string.Need_storage_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
+          [
+            {
+              text: string.Cancel,
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            {text: string.CONTINUE, onPress: () => openSettings()},
+          ],
+        );
+        setHasStoragePermission(false);
+      } else if (status === RESULTS.DENIED) {
+        const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
+        if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+          setHasStoragePermission(true);
 
-        getMedia();
+          getMedia();
+        }
+      } else if (status === RESULTS.GRANTED) {
+        setHasStoragePermission(true);
       }
-    } else if (status === RESULTS.GRANTED) {
-      setHasStoragePermission(true);
+    } else {
+      const status = await check(PERMISSIONS.ANDROID.READ_MEDIA_IMAGES);
+      const status2 = await check(PERMISSIONS.ANDROID.READ_MEDIA_VIDEO);
+      if (status === RESULTS.BLOCKED || status2 === RESULTS.BLOCKED) {
+        Alert.alert(
+          string.Storage_access_denied,
+          string.Need_storage_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
+          [
+            {
+              text: string.Cancel,
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            {text: string.CONTINUE, onPress: () => openSettings()},
+          ],
+        );
+        setHasStoragePermission(false);
+      } else if (status === RESULTS.DENIED || status2 === RESULTS.DENIED) {
+        const result = await requestAndroidPermissionForAboveAPI33();
+        if (result) {
+          setHasStoragePermission(true);
+
+          getMedia();
+        }
+      } else if (status === RESULTS.GRANTED || status2 === RESULTS.GRANTED) {
+        setHasStoragePermission(true);
+      }
     }
   };
 
