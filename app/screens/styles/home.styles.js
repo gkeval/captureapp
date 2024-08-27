@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
   noStoragePermissionContainer: {
     flex: 1,
     // marginTop: 32,
+    paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
     textAlign: 'center',

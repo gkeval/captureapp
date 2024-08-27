@@ -46,6 +46,7 @@ const CompaniesList = props => {
     }
   };
   const onDelete = newData => () => {
+    console.log('🚀 ~ onDelete ~ newData:', newData);
     Alert.alert(string.Are_you_sure, string.Subtitle, [
       {
         text: string.No,
@@ -65,7 +66,7 @@ const CompaniesList = props => {
     }
   };
 
-  const renderItem = ({item, drag, isActive, index}) => {
+  const renderItem = ({item, drag, isActive, getIndex}) => {
     return (
       <ScaleDecorator>
         <TouchableOpacity
@@ -73,11 +74,11 @@ const CompaniesList = props => {
           disabled={isActive}
           style={[
             styles.companyContainer,
-            data?.length - 1 === index && styles.companyLastContainer,
+            data?.length - 1 === getIndex() && styles.companyLastContainer,
           ]}>
           <Text style={styles.companyNameText}>{item.companyName}</Text>
           <View style={styles.arrowIconsContainer}>
-            <TouchableOpacity onPress={onDelete(index)}>
+            <TouchableOpacity onPress={onDelete(getIndex())}>
               <Image
                 source={require('../assets/images/delete.png')}
                 style={[styles.arrowIcons, styles.deleteIcon]}

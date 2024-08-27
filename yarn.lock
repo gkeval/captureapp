@@ -4541,7 +4541,7 @@ __metadata:
     react-native-gesture-handler: 2.18.1
     react-native-get-random-values: ^1.8.0
     react-native-keyboard-aware-scroll-view: ^0.9.5
-    react-native-permissions: 3.3.1
+    react-native-permissions: 4.1.5
     react-native-push-notification: ^8.1.1
     react-native-qrcode-scanner: ^1.5.5
     react-native-reanimated: ^3.15.0
@@ -9471,17 +9471,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-permissions@npm:3.3.1":
-  version: 3.3.1
-  resolution: "react-native-permissions@npm:3.3.1"
+"react-native-permissions@npm:4.1.5":
+  version: 4.1.5
+  resolution: "react-native-permissions@npm:4.1.5"
   peerDependencies:
-    react: ">=16.13.1"
-    react-native: ">=0.63.3"
-    react-native-windows: ">=0.62.0"
+    react: ">=18.1.0"
+    react-native: ">=0.70.0"
+    react-native-windows: ">=0.70.0"
   peerDependenciesMeta:
     react-native-windows:
       optional: true
-  checksum: 779f9abdccf267c0ae7025658754dd57639d1afede31acaa11dd6b7ce1b2d525973f925eeb6bb18708068962e38f7e1da030bd63a3bf93178bfa30f3ebae442e
+  checksum: dc4b366a0f561a47f032c027eb703a2be45e801788b915ed583e38f617eea23656eb63a77b17fb3a663fe3199b2ec25788f799e751421634e35a64f5258feed9
   languageName: node
   linkType: hard
 
