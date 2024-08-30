@@ -139,35 +139,6 @@ const Home = () => {
       });
   };
 
-  useEffect(() => {
-    // const obj = {
-    //   startIdentifier: 'PPCaptureApp',
-    //   companyName: 'ProfitPlus',
-    //   companyAbbreviation: 'PP+',
-    //   suffix: 'PP',
-    //   employeeInitials: 'FDG',
-    //   key: '5OWQTEDH7POT5N2HF3D',
-    //   secret: 'MDk3dGw1Y3o0eTh5WDFtbWdwQldaQUVkZUI2bEg3amVNQ2h3Y0lYbkFsZWta',
-    //   s3Server: 'fra1.digitaloceanspaces.com',
-    //   bucket: 'profitplus',
-    //   region: 'fra1',
-    // };
-    // const obj2 = {
-    //   startIdentifier: 'PPCaptureApp',
-    //   companyName: 'CAT-Solutions',
-    //   companyAbbreviation: 'CAT',
-    //   suffix: 'CT',
-    //   employeeInitials: 'FDG',
-    //   key: '5OWQTEDH7POT5N2HF3DI',
-    //   secret: 'Acme',
-    //   s3Server: 'ACME',
-    //   bucket: 'AC',
-    //   region: 'FDG',
-    // };
-    // const array = [obj, obj2];
-    // AsyncStorage.setItem('companyList', JSON.stringify(array));
-  }, [images]);
-
   const blockedPermissionForAboveAPI33 = () => {
     Alert.alert(
       string.Storage_access_denied,
@@ -238,9 +209,7 @@ const Home = () => {
       }
     } else {
       const status = await check(PERMISSIONS.ANDROID.READ_MEDIA_IMAGES);
-      console.log('🚀 ~ checkAndroidPermission ~ status:', status);
       const status2 = await check(PERMISSIONS.ANDROID.READ_MEDIA_VIDEO);
-      console.log('🚀 ~ checkAndroidPermission ~ status2:', status2);
       if (status === RESULTS.BLOCKED || status2 === RESULTS.BLOCKED) {
         setHasStoragePermission(false);
         setIsLoading(false);
@@ -252,9 +221,7 @@ const Home = () => {
         getMedia();
       } else {
         const result = await requestAndroidPermissionForAboveAPI33();
-        console.log('🚀 ~ checkAndroidPermission ~ result:', result);
         if (result) {
-          // console.log('🚀 ~ checkAndroidPermission ~ result:', result);
           setHasStoragePermission(true);
           getMedia();
         } else {
@@ -284,7 +251,6 @@ const Home = () => {
     } else {
       const status = await check(PERMISSIONS.ANDROID.READ_MEDIA_IMAGES);
       const status2 = await check(PERMISSIONS.ANDROID.READ_MEDIA_VIDEO);
-      console.log('🚀 ~ requestAndroidPermission ~ status:', status, status2);
       if (status === RESULTS.BLOCKED || status2 === RESULTS.BLOCKED) {
         Alert.alert(
           string.Storage_access_denied,
@@ -425,6 +391,7 @@ const Home = () => {
         if (appState === 'active') {
           if (Platform.OS === 'android') {
             // checkAndroidPermission();
+            getMedia();
           } else {
             checkIosPermission();
           }
