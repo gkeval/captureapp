@@ -16,12 +16,15 @@
   self.initialProps = @{};
 
 
-  [RNSplashScreen show];
+  // This allows the app to finish launching before attaching the splash screen
+     BOOL didFinish = [super application:application didFinishLaunchingWithOptions:launchOptions];
+
+     [RNSplashScreen show];
   
   UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
     center.delegate = self;
   
-  return [super application:application didFinishLaunchingWithOptions:launchOptions];
+  return didFinish;
 }
 
 - (void)application:(UIApplication *)application
