@@ -141,6 +141,21 @@ const Home = () => {
 
   const blockedPermissionForAboveAPI33 = () => {
     Alert.alert(
+      string.Photos_and_Videos_access_denied,
+      string.Need_photos_and_videos_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
+      [
+        {
+          text: string.Cancel,
+          onPress: () => console.log('Cancel Pressed'),
+          style: 'cancel',
+        },
+        {text: string.CONTINUE, onPress: () => openSettings()},
+      ],
+    );
+  };
+
+  const blockedPermissionForBelowAPI33 = () => {
+    Alert.alert(
       string.Storage_access_denied,
       string.Need_storage_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
       [
@@ -236,7 +251,7 @@ const Home = () => {
     if (Platform.Version < 33) {
       const status = await check(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
       if (status === RESULTS.BLOCKED) {
-        blockedPermissionForAboveAPI33();
+        blockedPermissionForBelowAPI33();
         setHasStoragePermission(false);
       } else if (status === RESULTS.DENIED) {
         const result = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
@@ -253,8 +268,8 @@ const Home = () => {
       const status2 = await check(PERMISSIONS.ANDROID.READ_MEDIA_VIDEO);
       if (status === RESULTS.BLOCKED || status2 === RESULTS.BLOCKED) {
         Alert.alert(
-          string.Storage_access_denied,
-          string.Need_storage_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
+          string.Photos_and_Videos_access_denied,
+          string.Need_photos_and_videos_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access,
           [
             {
               text: string.Cancel,
@@ -362,7 +377,9 @@ const Home = () => {
         onPress={requestPermission}>
         <Text style={{color: 'black'}}>
           {Platform.OS === 'android'
-            ? string.Need_storage_permission_to_display_and_upload_Images_Click_here_to_allow
+            ? Platform.Version < 33
+              ? string.Need_storage_permission_to_display_and_upload_Images_Click_here_to_allow
+              : string.Need_photos_and_videos_permission_to_display_and_upload_Images_Please_go_to_settings_and_allow_access
             : string.Need_photo_library_access_to_display_and_upload_Images_Click_here_to_allow}
         </Text>
       </Pressable>
